@@ -27,13 +27,11 @@ button { cursor: pointer; }
 .skip-link:not(:focus) { @apply sr-only; }
 
 .app-shell {
-  --sidebar-width: 17rem;
   --gutter: clamp(1.25rem, 3vw, 2.5rem);
   display: grid;
-  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   min-height: 100dvh;
 }
-.app-shell[data-collapsed="true"] { --sidebar-width: 5rem; }
 .sidebar { @apply bg-sidebar text-ink; }
 .desktop-sidebar {
   @apply sticky top-0 flex flex-col overflow-x-hidden overflow-y-auto;
@@ -42,7 +40,8 @@ button { cursor: pointer; }
 .identity {
   @apply flex min-h-24 items-center gap-3 px-6 py-4 text-[15px] leading-snug font-bold;
 }
-.identity > svg, .nav-item svg, .card-icon {
+.identity-logo { @apply shrink-0; }
+.identity-logo svg, .nav-item svg, .card-icon {
   @apply size-6 shrink-0 text-accent;
   stroke-width: 1.8;
 }
@@ -56,13 +55,13 @@ button { cursor: pointer; }
 .sidebar-footer { @apply mt-auto grid gap-7 px-3 pt-10 pb-7; }
 .lab { @apply text-accent font-semibold; }
 .sidebar-footer .lab { @apply px-3 text-sm; }
-[data-collapsed="true"] .desktop-sidebar .sidebar-label { display: none; }
-[data-collapsed="true"] .desktop-sidebar .identity {
-  @apply flex-col justify-center gap-2 px-0;
-  min-height: 6rem;
+.desktop-sidebar .identity { @apply relative shrink-0; }
+.desktop-sidebar .sidebar-toggle { @apply absolute left-[18px] top-[26px] ml-0; }
+.desktop-sidebar .sidebar-label { @apply shrink-0 whitespace-nowrap; }
+.desktop-sidebar nav, .desktop-sidebar .sidebar-footer {
+  grid-template-columns: minmax(0, 1fr);
 }
-[data-collapsed="true"] .desktop-sidebar .sidebar-toggle { @apply mx-auto; }
-[data-collapsed="true"] .desktop-sidebar .nav-item { @apply justify-center px-0; }
+.desktop-sidebar .nav-item:focus-visible { outline-offset: -2px; }
 
 .topbar {
   @apply flex min-h-[77px] items-center gap-3 border-b border-line text-xl font-semibold;

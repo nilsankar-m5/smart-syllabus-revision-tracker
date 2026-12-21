@@ -2,17 +2,29 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Info, Menu, X } from "lucide-react";
-import { useAnimate } from "motion/react";
+import { BookOpen, Info, X, createLucideIcon } from "lucide-react";
+import { motion, useAnimate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { moduleRoutes, navigation } from "./routes";
 
 const preferenceKey = "ssrt.sidebar.collapsed";
+const Menu = createLucideIcon("StudyMenu", [
+  ["path", { d: "M3 6h18 M3 12h13 M3 18h8", key: "strokes" }],
+]);
+const labelVariants = {
+  expanded: { opacity: 1 },
+  collapsed: { opacity: 0 },
+};
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [override, setOverride] = useState<boolean>();
   const [saved, setSaved] = useState(false);
   const collapsed = override ?? saved;
+  const reducedMotion = useReducedMotion();
+  const sidebarTransition = {
+    duration: override === undefined || reducedMotion ? 0 : 0.4,
+    ease: "easeInOut" as const,
+  };
   const drawer = useRef<HTMLDialogElement>(null);
   const about = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
@@ -54,37 +66,53 @@ export function AppShell({ children }: { children: ReactNode }) {
     const toggleLabel = mobile ? "Close navigation" : collapsed ? "Expand sidebar" : "Collapse sidebar";
     return <>
       <div className="identity">
-        <BookOpen aria-hidden="true" />
-        <span className="sidebar-label">Smart Syllabus &amp;<br />Revision Tracker</span>
-        <button type="button" className="icon-button sidebar-toggle" aria-label={toggleLabel} title={toggleLabel}
+        <motion.div className="identity-logo" initial={false}
+          animate={mobile ? undefined : { y: collapsed ? -23 : 0 }} transition={sidebarTransition}>
+          <BookOpen aria-hidden="true" />
+        </motion.div>
+        <motion.span className="sidebar-label" variants={labelVariants} transition={sidebarTransition}>
+          Smart Syllabus &amp;<br />Revision Tracker
+        </motion.span>
+        <motion.button type="button" className="icon-button sidebar-toggle" aria-label={toggleLabel} title={toggleLabel}
+          initial={false} animate={mobile ? undefined : { x: collapsed ? 0 : 186, y: collapsed ? 22 : 0 }}
+          transition={sidebarTransition}
           aria-expanded={mobile ? undefined : !collapsed}
           onClick={mobile ? () => drawer.current?.close() : toggleSidebar}>
           {mobile ? <X /> : <Menu />}
-        </button>
+        </motion.button>
       </div>
       <nav aria-label="Main navigation">
         {navigation.map(({ path, label, icon: Icon }) => (
           <Link className="nav-item" href={path} key={path} aria-label={label} title={label}
             aria-current={pathname === path ? "page" : undefined}
             onClick={() => drawer.current?.close()}>
-            <Icon aria-hidden="true" /><span className="sidebar-label">{label}</span>
+            <Icon aria-hidden="true" />
+            <motion.span className="sidebar-label" variants={labelVariants} transition={sidebarTransition}>{label}</motion.span>
           </Link>
         ))}
       </nav>
       <div className="sidebar-footer">
         <button className="nav-item" type="button" aria-label="About" title="About"
           onClick={() => about.current?.showModal()}>
-          <Info aria-hidden="true" /><span className="sidebar-label">About</span>
+          <Info aria-hidden="true" />
+          <motion.span className="sidebar-label" variants={labelVariants} transition={sidebarTransition}>About</motion.span>
         </button>
-        <span className="sidebar-label lab">Nilsankar’s Lab</span>
+        <motion.span className="sidebar-label lab" variants={labelVariants} transition={sidebarTransition}>
+          Nilsankar’s Lab
+        </motion.span>
       </div>
     </>;
   }
 
   return <>
     <a className="skip-link" href="#main-content">Skip to content</a>
-    <div className="app-shell" data-collapsed={collapsed}>
-      <aside className="sidebar desktop-sidebar">{renderSidebar(false)}</aside>
+    <div className="app-shell">
+      <motion.aside className="sidebar desktop-sidebar" initial={false}
+        animate={collapsed ? "collapsed" : "expanded"}
+        variants={{ expanded: { width: "17rem" }, collapsed: { width: "5rem" } }}
+        transition={sidebarTransition}>
+        {renderSidebar(false)}
+      </motion.aside>
       <div className="workspace">
         <header className="topbar">
           <button type="button" className="icon-button mobile-toggle" aria-label="Open navigation"
