@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { remarksLimit, SyllabusError, titleLimit } from "@/lib/db/syllabus-input";
 
 export type RecordAction =
@@ -9,12 +9,15 @@ export type RecordAction =
       label: string;
       value?: string;
       remarks?: string;
+      multiline?: boolean;
+      maxLength?: number;
       save: (value: string, remarks: string) => Promise<unknown>;
     }
   | { heading: string; message: string; remove: () => Promise<unknown> };
 
 export function RecordDialog({ action, onClose }: { action: RecordAction; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const fieldId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const deleting = "remove" in action;
@@ -46,11 +49,16 @@ export function RecordDialog({ action, onClose }: { action: RecordAction; onClos
           <p>{action.message}</p>
         ) : (
           <>
-            <label className="grid gap-2 text-sm font-semibold">
-              {action.label}
-              <input required name="title" maxLength={titleLimit} defaultValue={action.value}
-                className="rounded-lg border border-line bg-app px-3 py-2 font-normal" />
-            </label>
+            <div className="grid gap-2 text-sm font-semibold">
+              <label htmlFor={fieldId}>{action.label}</label>
+              {action.multiline ? (
+                <textarea id={fieldId} required name="title" maxLength={action.maxLength} defaultValue={action.value} rows={6}
+                  className="rounded-lg border border-line bg-app px-3 py-2 font-normal" />
+              ) : (
+                <input id={fieldId} required name="title" maxLength={titleLimit} defaultValue={action.value}
+                  className="rounded-lg border border-line bg-app px-3 py-2 font-normal" />
+              )}
+            </div>
             {action.remarks !== undefined && (
               <label className="grid gap-2 text-sm font-semibold">
                 Remarks (optional)

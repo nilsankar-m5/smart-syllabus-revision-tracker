@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ActionLink, Card } from "@/components/ui/surfaces";
+import { chapterHref } from "@/lib/db/reading";
 import {
   createChapter, createTopic, deleteChapter, deleteSubject, deleteTopic,
   readSubject, updateChapter, updateSubject, updateTopic,
@@ -33,7 +34,8 @@ export function SubjectWorkspace({ id }: { id: string }) {
     return <Card><h1>Subject unavailable</h1><p>This subject is no longer in your library.</p><ActionLink href="/subjects">My Subjects</ActionLink></Card>;
   }
 
-  const { subject, chapters } = workspace.data;
+  const { subject, chapters, documents } = workspace.data;
+  const studyDocuments = documents.filter(({ type }) => type === "study-notes");
 
   return (
     <div className="grid gap-6">
@@ -52,7 +54,19 @@ export function SubjectWorkspace({ id }: { id: string }) {
       </div>
       <Card>
         {showNotes ? (
-          <><h2>Study Notes</h2><p>Study notes will be available when document upload and reading are implemented.</p></>
+          <div className="grid w-full gap-4">
+            <h2>Study Notes</h2>
+            {studyDocuments.length === 0 && <p>No study notes have been imported for this subject.</p>}
+            {studyDocuments.map((document) => (
+              <div key={document.id} className="grid gap-2 rounded-xl border border-line px-4 py-3">
+                <h3 className="wrap-anywhere font-semibold">{document.fileName}</h3>
+                {chapters.filter(({ documentId }) => documentId === document.id).map((chapter) => (
+                  <Link key={chapter.id} className={`${editStyle} flex items-center wrap-anywhere`}
+                    href={chapterHref({ subjectId: id, chapterId: chapter.id })}>{chapter.title}</Link>
+                ))}
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="grid w-full gap-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -72,6 +86,9 @@ export function SubjectWorkspace({ id }: { id: string }) {
                 </summary>
                 <div className="grid gap-3 px-4 pb-4">
                   <div className="flex flex-wrap gap-1">
+                    <Link className={`${editStyle} inline-flex items-center`} href={chapterHref({ subjectId: id, chapterId: chapter.id })}>
+                      Study chapter
+                    </Link>
                     <button type="button" className={editStyle} onClick={() => setAction({
                       heading: "Edit Unit", label: "Unit title", value: chapter.title, save: (title) => updateChapter(chapter.id, title),
                     })}>Edit unit</button>
@@ -88,6 +105,8 @@ export function SubjectWorkspace({ id }: { id: string }) {
                       <li key={topic.id} className="flex flex-wrap items-center justify-between gap-x-3 rounded-xl border border-line bg-app px-3 py-1">
                         <span className="min-w-0 wrap-anywhere">{topic.title}</span>
                         <div className="flex flex-wrap">
+                          <Link className={`${editStyle} inline-flex items-center`} aria-label={`Study ${topic.title}`}
+                            href={chapterHref({ subjectId: id, chapterId: chapter.id, topicId: topic.id })}>Study</Link>
                           <button type="button" className={editStyle} onClick={() => setAction({
                             heading: "Edit Topic", label: "Topic title", value: topic.title, save: (title) => updateTopic(topic.id, title),
                           })}>Edit topic</button>

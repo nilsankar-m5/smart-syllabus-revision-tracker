@@ -27,3 +27,12 @@ Version 2 adds two stores and extends the existing chapter and topic interfaces 
 A reviewed import writes the subject (creating it or updating its remarks), document, chapter, topic and practice rows in one transaction. Topic ancestry resolves to subject through its chapter. Every practice item is associated with the imported document and its reviewed chapter, and with a topic when available. The document stores page metadata. Approved text is stored in the chapter and topic records. Raw PDF bytes and transient PDF.js glyph data are never persisted.
 
 Subject deletion removes its imported documents and practice. Chapter or topic deletion removes its associated practice. The document record stays attached to the subject when an individual chapter or topic is removed.
+
+## Version 3 · Reading activity and personal notes
+
+| Store | Interface and key fields | Dexie indexes |
+| --- | --- | --- |
+| `notes` | `PersonalNote` has a UUID `id`, `subjectId`, `chapterId`, optional `topicId`, `body`, `createdAt` and `updatedAt`. | `id, subjectId, chapterId, topicId` |
+| `learning_logs` | `ReadingActivity` has a stable `id` per reading target, `kind: "reading"`, `subjectId`, `chapterId`, optional `topicId`, `firstViewedAt`, `lastViewedAt`, and fractional `progress` between 0 and 1. | `id, subjectId, chapterId, topicId, lastViewedAt` |
+
+An exploration record is created when the Read panel renders non-empty imported text for a chapter overview or topic. Revisiting updates that record without creating duplicate explorations. This measures opening available reading material. Note creation can be counted from the stored notes and their creation timestamps. Reading progress describes scroll position within the active reading panel. Home resumes the latest reading target by `lastViewedAt`. Subject, chapter and topic deletion removes their notes and reading records in the same transaction as their other dependent data. Existing imported text and practice rows require no migration.

@@ -5,7 +5,7 @@ function newRecord() {
   return { id: crypto.randomUUID(), createdAt: Date.now() };
 }
 
-function creationOrder(
+export function creationOrder(
   a: { createdAt: number; id: string; sourceOrder?: number },
   b: { createdAt: number; id: string; sourceOrder?: number },
 ) {
@@ -31,7 +31,7 @@ export function listSubjects() {
 
 export function readSubject(id: string) {
   const db = getDatabase();
-  return db.transaction("r", [db.subjects, db.chapters, db.topics], async () => {
+  return db.transaction("r", [db.subjects, db.chapters, db.topics, db.documents], async () => {
     const subject = await db.subjects.get(id);
     if (!subject) return null;
 
@@ -47,6 +47,7 @@ export function readSubject(id: string) {
 
     return {
       subject,
+      documents: await db.documents.where("subjectId").equals(id).toArray(),
       chapters: chapters.sort(creationOrder).map((chapter) => ({
         ...chapter,
         topics: topicsByChapter.get(chapter.id) ?? [],
@@ -66,13 +67,15 @@ export async function updateSubject(id: string, name: string, remarks: string) {
 
 export function deleteSubject(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.subjects, db.chapters, db.topics, db.documents, db.practice_items], async () => {
+  return db.transaction("rw", [db.subjects, db.chapters, db.topics, db.documents, db.practice_items, db.notes, db.learning_logs], async () => {
     const chapters = db.chapters.where("subjectId").equals(id);
     const chapterIds = await chapters.primaryKeys();
     await db.topics.where("chapterId").anyOf(chapterIds).delete();
     await chapters.delete();
     await db.practice_items.where("subjectId").equals(id).delete();
     await db.documents.where("subjectId").equals(id).delete();
+    await db.notes.where("subjectId").equals(id).delete();
+    await db.learning_logs.where("subjectId").equals(id).delete();
     await db.subjects.delete(id);
   });
 }
@@ -94,9 +97,11 @@ export async function updateChapter(id: string, title: string) {
 
 export function deleteChapter(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.chapters, db.topics, db.practice_items], async () => {
+  return db.transaction("rw", [db.chapters, db.topics, db.practice_items, db.notes, db.learning_logs], async () => {
     await db.topics.where("chapterId").equals(id).delete();
     await db.practice_items.where("chapterId").equals(id).delete();
+    await db.notes.where("chapterId").equals(id).delete();
+    await db.learning_logs.where("chapterId").equals(id).delete();
     await db.chapters.delete(id);
   });
 }
@@ -118,8 +123,10 @@ export async function updateTopic(id: string, title: string) {
 
 export function deleteTopic(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.topics, db.practice_items], async () => {
+  return db.transaction("rw", [db.topics, db.practice_items, db.notes, db.learning_logs], async () => {
     await db.practice_items.where("topicId").equals(id).delete();
+    await db.notes.where("topicId").equals(id).delete();
+    await db.learning_logs.where("topicId").equals(id).delete();
     await db.topics.delete(id);
   });
 }

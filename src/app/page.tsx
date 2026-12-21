@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, CircleHelp } from "lucide-react";
 import { ActionLink, Card } from "@/components/ui/surfaces";
+import { ContinueLearning } from "@/features/reading/continue-learning";
 
 export default function Home() {
   return (
@@ -16,12 +17,15 @@ export default function Home() {
         <p>Review and organize the extracted content before saving.</p>
         <ActionLink href="/upload">Open Upload Documents</ActionLink>
       </Card>
-      <Card>
-        <BookOpen className="card-icon" aria-hidden="true" />
-        <h2>Browse My Subjects</h2>
-        <p>Open your academic library.</p>
-        <ActionLink href="/subjects">My Subjects</ActionLink>
-      </Card>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,20rem),1fr))] gap-6">
+        <Card>
+          <BookOpen className="card-icon" aria-hidden="true" />
+          <h2>Browse My Subjects</h2>
+          <p>Open your academic library.</p>
+          <ActionLink href="/subjects">My Subjects</ActionLink>
+        </Card>
+        <ContinueLearning />
+      </div>
       <Link className="guide-link" href="/user-guide">
         <CircleHelp className="card-icon" aria-hidden="true" />
         <div><strong>Need help getting started?</strong><p>Explore the User Guide.</p></div>
