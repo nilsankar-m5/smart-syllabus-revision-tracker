@@ -28,8 +28,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const about = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
+  const activePath = pathname.startsWith("/subjects/") ? "/subjects" : pathname;
   const [content, animate] = useAnimate<HTMLElement>();
-  const title = moduleRoutes.find(({ path }) => path === pathname)?.label ?? "Home";
+  const title = moduleRoutes.find(({ path }) => path === activePath)?.label ?? "Home";
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -84,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav aria-label="Main navigation">
         {navigation.map(({ path, label, icon: Icon }) => (
           <Link className="nav-item" href={path} key={path} aria-label={label} title={label}
-            aria-current={pathname === path ? "page" : undefined}
+            aria-current={activePath === path ? "page" : undefined}
             onClick={() => drawer.current?.close()}>
             <Icon aria-hidden="true" />
             <motion.span className="sidebar-label" variants={labelVariants} transition={sidebarTransition}>{label}</motion.span>

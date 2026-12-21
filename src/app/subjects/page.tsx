@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/ui/module-placeholder";
+import { SubjectsList } from "@/features/subjects/subjects-list";
 
 export default function Page() {
-  return <ModulePlaceholder title="My Subjects" />;
+  return <SubjectsList />;
 }
