@@ -177,3 +177,5 @@ Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The P
 
 - Upload Documents starts at minus half its own height. Browse My Subjects starts at minus half its own width, and Continue Learning starts at plus half its own width. All three animate from zero to full opacity with the existing 1,200 ms ease-out and 180 ms stagger. Home clips the moving cards within the content area with clearance for focus outlines.
 - Focused Chrome checks passed across the initial run and the targeted rerun. The Home test samples rendered frames before and during travel, checks the half-size distances and stagger, confirms the shell is stationary, and verifies 320 px horizontal overflow and reduced-motion behavior. The About checks passed without a change to its implementation.
+
+Upload Documents was subsequently switched to enter from half its own width on the right. The focused Chrome Home scenario passed with the revised horizontal start, unchanged stagger, and mobile clipping and reduced-motion checks.

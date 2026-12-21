@@ -161,8 +161,8 @@ test("uses card-relative Home entrances and clips their movement inside the cont
     const start = cardFrames.find((card) => card.opacity <= 0.002);
     expect(start, `Card ${order} first sampled frames: ${JSON.stringify(cardFrames.slice(0, 3))}`).toBeDefined();
     if (!start) throw new Error("Missing card entrance frame");
-    expect(Math.abs((order === 1 ? start.y : start.x)
-      - (order === 1 ? -start.height / 2 : (order === 2 ? -1 : 1) * start.width / 2))).toBeLessThan(1);
+    expect(Math.abs(start.x - (order === 2 ? -1 : 1) * start.width / 2)).toBeLessThan(1);
+    expect(Math.abs(start.y)).toBeLessThan(1);
   }
   expect(samples.some((cards) => (cards.find(({ order }) => order === 1)?.opacity ?? 0) > 0.01
     && (cards.find(({ order }) => order === 2)?.opacity ?? 1) <= 0.002
