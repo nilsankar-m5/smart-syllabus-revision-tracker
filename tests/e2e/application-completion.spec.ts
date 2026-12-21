@@ -82,7 +82,11 @@ test("moves only route content and reverses the About entrance before restoring 
     const dialog = document.querySelector(".project-about[open]");
     if (!dialog) return false;
     const style = getComputedStyle(dialog);
-    return style.transform !== "none" && new DOMMatrixReadOnly(style.transform).m42 > 0 && Number(style.opacity) < 1;
+    const shade = Number(style.getPropertyValue("--about-shade"));
+    const backdrop = getComputedStyle(dialog, "::backdrop").backgroundColor;
+    const alpha = Number(backdrop.match(/^rgba\(48, 59, 80, ([\d.]+)\)$/)?.[1]);
+    return style.transform !== "none" && new DOMMatrixReadOnly(style.transform).m42 > 0
+      && Number(style.opacity) < 1 && shade > 0 && shade < 0.43 && alpha > 0 && alpha < 0.43;
   };
   await opener.press("Enter");
   await page.waitForFunction(moving);
@@ -104,4 +108,25 @@ test("moves only route content and reverses the About entrance before restoring 
   await expect(page.getByRole("heading", { name: /Welcome/ })).toBeVisible();
   await expect(page.getByRole("main")).toHaveCSS("opacity", "1");
   await expect(page.getByRole("main")).toHaveCSS("transform", "none");
+  await expect(page.locator("[data-home-order='1']")).toHaveCSS("opacity", "1");
+});
+
+test("staggers alternating Home entries with a stationary shell", async ({ page }) => {
+  await page.goto("/user-guide");
+  const header = page.getByRole("banner");
+  const sidebar = page.getByRole("complementary", { name: "Application sidebar" });
+  const bounds = [await header.boundingBox(), await sidebar.boundingBox()];
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Home", exact: true }).click();
+  await page.waitForFunction(() => {
+    const first = document.querySelector("[data-home-order='0']");
+    const second = document.querySelector("[data-home-order='1']");
+    if (!first || !second) return false;
+    const x = (element: Element) => {
+      const transform = getComputedStyle(element).transform;
+      return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
+    };
+    return x(first) < 0 && x(first) > -11 && x(second) > 0 && getComputedStyle(second).opacity === "0.78";
+  });
+  expect([await header.boundingBox(), await sidebar.boundingBox()]).toEqual(bounds);
+  await expect(page.locator("[data-home-order='3']")).toHaveCSS("opacity", "1");
 });

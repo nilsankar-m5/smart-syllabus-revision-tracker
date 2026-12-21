@@ -109,15 +109,17 @@ dialog::backdrop { background: rgb(48 59 80 / 43%); }
   overflow-wrap: anywhere;
 }
 .project-about { width: min(38.75rem, calc(100% - 2rem)); }
+.project-about::backdrop { background: rgb(48 59 80 / var(--about-shade, 0)); }
 .about-dialog p, .about-dialog form { @apply mt-4; }
 .about-dialog .lab { @apply mt-2 inline-block underline; }
 .project-about p.lab { @apply block no-underline; }
 
 @media (prefers-reduced-motion: reduce) {
-  .project-about {
+  .project-about, .home-entrance {
     opacity: 1 !important;
     transform: none !important;
   }
+  .project-about::backdrop { background: rgb(48 59 80 / 43%); }
 }
 
 @media (forced-colors: active) {

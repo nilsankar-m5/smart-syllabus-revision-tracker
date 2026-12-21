@@ -166,3 +166,9 @@ Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The P
 - Route navigation now moves content 12 pixels from left to right while fading in over 300 ms. The initial rendered page, sidebar and header keep their positions.
 - About rises and fades in over 350 ms, and reverses that motion before native dialog closure. Escape and Close restore focus to the button that opened it, including from the mobile drawer. Reduced motion skips both effects.
 - All three focused Chrome Playwright scenarios passed. The checks sampled intermediate position and opacity, verified the stationary shell, checked modal focus and dismissal, and covered switching to reduced motion before reopening About. TypeScript and focused ESLint passed. No production build was repeated.
+
+### Home and About timing follow-up
+
+- Home entries alternate horizontally, use a 1,200 ms non-bouncing ease-out, and start 180 ms apart. The sequence accounts for whether Continue Learning is present.
+- About uses one 800 ms motion value for the panel's vertical movement and fade and for the existing backdrop color's opacity. The value reverses on close. Reduced motion applies the final appearance immediately.
+- All four focused Chrome checks passed, covering alternating offsets, staggering, stationary shell, intermediate computed backdrop opacity, keyboard focus restoration and reduced-motion reopening. TypeScript and focused ESLint passed. No production build was repeated.

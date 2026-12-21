@@ -1,13 +1,10 @@
 "use client";
 
-import { useLiveQuery } from "dexie-react-hooks";
 import { BookOpenCheck } from "lucide-react";
 import { ActionLink, Card } from "@/components/ui/surfaces";
-import { latestReading } from "@/lib/db/reading";
+import type { latestReading } from "@/lib/db/reading";
 
-export function ContinueLearning() {
-  const reading = useLiveQuery(() => latestReading().catch(() => null));
-  if (!reading) return null;
+export function ContinueLearning({ reading }: { reading: NonNullable<Awaited<ReturnType<typeof latestReading>>> }) {
   return (
     <Card tone="teal">
       <BookOpenCheck className="card-icon" aria-hidden="true" />
