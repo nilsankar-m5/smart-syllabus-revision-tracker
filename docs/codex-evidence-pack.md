@@ -58,3 +58,12 @@ The 15 PNGs in `design/` were opened and reviewed as thumbnails. Sample data in 
 | `test/learning.test.mjs` | Port synthetic cases for definition rules, numbered continuations, glossary geometry and answer matching, ambiguous practice prompts, and aliases. |
 
 Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The PoC's prior academic-PDF validation does not establish broader compatibility. Manual review remains mandatory before saving extracted materials.
+
+## M2 · UI Foundation
+
+- Built the Inter-based Modern Slate & Indigo shell, reusable cards and action links, Home, responsive sidebar and seven static placeholder routes. The sidebar preference is saved locally. The mobile drawer and About placeholder use native modal dialogs.
+- Compared the desktop expanded and collapsed screenshots with the corresponding Figma references and inspected the mobile screenshot. The Home layout omits Continue Learning until real reading activity exists. Secondary copy uses a darker palette companion for contrast.
+- Ran Next.js route type generation and TypeScript checking successfully. ESLint reported zero errors and the existing PoC unused-variable warning.
+- Ran focused Playwright checks with local Chrome at widths of 1440, 768 and 390 CSS pixels. Verified all sidebar destinations and current-page state, Home shortcuts to upload and the guide, desktop collapse persistence after reload, About opening and Escape dismissal, drawer navigation and focus restoration, light appearance with a dark OS preference, and no horizontal overflow at tablet and mobile widths.
+- Browser testing surfaced a Next.js warning with parameterized placeholders and a hydration mismatch under reduced motion. Static routes and client-side Motion playback resolved those findings. The final reduced-motion browser sessions recorded zero console errors. Motion emitted its expected reduced-motion notice. Moved the Next.js development badge away from the About button and verified mouse activation.
+- Production build and full accessibility audit remain pending later milestones. Existing workspace changes to package manifests were left outside the M2 commit.

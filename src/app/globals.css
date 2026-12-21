@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-app: #e8ecf2;
+  --color-sidebar: #dfe5ef;
+  --color-surface: #f2f4f8;
+  --color-accent: #596bb0;
+  --color-ink: #303b50;
+  --color-secondary: #738096;
+  --color-line: #d3dae6;
+  --color-selected: #cbd5ed;
+  --color-study-blue: #dce3f5;
+  --color-study-amber: #eee3d5;
+  --color-study-teal: #d9e9e6;
+  --color-progress: #659e98;
+  --color-muted-copy: #55647b;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+:root { color-scheme: light; }
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-app text-ink antialiased;
+  font-family: var(--font-inter), Inter, system-ui, sans-serif;
+}
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+button { cursor: pointer; }
+.skip-link { @apply fixed top-2 left-2 z-50 rounded-lg bg-surface p-3; }
+.skip-link:not(:focus) { @apply sr-only; }
+
+.app-shell {
+  --sidebar-width: 17rem;
+  --gutter: clamp(1.25rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100dvh;
+}
+.app-shell[data-collapsed="true"] { --sidebar-width: 5rem; }
+.sidebar { @apply bg-sidebar text-ink; }
+.desktop-sidebar {
+  @apply sticky top-0 flex flex-col overflow-x-hidden overflow-y-auto;
+  height: 100dvh;
+}
+.identity {
+  @apply flex min-h-24 items-center gap-3 px-6 py-4 text-[15px] leading-snug font-bold;
+}
+.identity > svg, .nav-item svg, .card-icon {
+  @apply size-6 shrink-0 text-accent;
+  stroke-width: 1.8;
+}
+.icon-button { @apply grid size-11 shrink-0 place-items-center rounded-lg hover:bg-selected; }
+.sidebar-toggle { @apply ml-auto; }
+.sidebar nav { @apply mt-7 grid gap-2 px-3; }
+.nav-item {
+  @apply flex min-h-12 w-full items-center gap-3 rounded-[10px] px-4 text-left text-sm hover:bg-selected;
+}
+.nav-item[aria-current="page"] { @apply bg-selected font-semibold; }
+.sidebar-footer { @apply mt-auto grid gap-7 px-3 pt-10 pb-7; }
+.lab { @apply text-accent font-semibold; }
+.sidebar-footer .lab { @apply px-3 text-sm; }
+[data-collapsed="true"] .desktop-sidebar .sidebar-label { display: none; }
+[data-collapsed="true"] .desktop-sidebar .identity {
+  @apply flex-col justify-center gap-2 px-0;
+  min-height: 6rem;
+}
+[data-collapsed="true"] .desktop-sidebar .sidebar-toggle { @apply mx-auto; }
+[data-collapsed="true"] .desktop-sidebar .nav-item { @apply justify-center px-0; }
+
+.topbar {
+  @apply flex min-h-[77px] items-center gap-3 border-b border-line text-xl font-semibold;
+  padding-inline: var(--gutter);
+}
+.content { padding: clamp(1.5rem, 3vw, 2.25rem) var(--gutter) 2.5rem; }
+.home { @apply grid gap-6; }
+.welcome { @apply mb-3; }
+h1 { font-size: clamp(1.65rem, 2.5vw, 2rem); line-height: 1.2; font-weight: 700; }
+h2 { @apply text-[clamp(1.2rem,2vw,1.5rem)] leading-tight font-semibold; }
+.welcome p { @apply mt-3 text-base text-muted-copy; }
+.card, .guide-link { @apply rounded-2xl border border-line bg-surface; }
+.card { @apply grid justify-items-start gap-3 p-[clamp(1.15rem,2vw,1.75rem)]; }
+.card--blue { @apply bg-study-blue; }
+.card--teal { @apply bg-study-teal; }
+.card--amber { @apply bg-study-amber; }
+.card .card-icon { @apply mb-1; }
+.card p, .guide-link p { @apply text-sm leading-relaxed text-muted-copy; }
+.card--blue p:first-of-type { @apply text-ink; }
+.action {
+  @apply mt-1 inline-flex min-h-11 items-center rounded-lg bg-accent px-6 py-2 text-sm font-semibold text-white hover:bg-[#485a9c];
+}
+.guide-link { @apply flex min-h-24 items-center gap-4 px-6 py-4 hover:border-accent; }
+.guide-link strong { @apply text-base font-semibold; }
+.guide-link p { @apply mt-1; }
+
+.mobile-toggle { display: none; }
+dialog::backdrop { background: rgb(48 59 80 / 43%); }
+.drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(18rem, 90vw);
+  height: 100dvh;
+  max-height: none;
+  overflow: auto;
+}
+.drawer[open] { display: flex; flex-direction: column; }
+.about-dialog {
+  @apply m-auto rounded-2xl border border-line bg-surface p-6 text-ink;
+  width: min(28rem, calc(100% - 2rem));
+}
+.about-dialog p, .about-dialog form { @apply mt-4; }
+.about-dialog .lab { @apply mt-2 inline-block underline; }
+
+@media (max-width: 767px) {
+  .app-shell { display: block; }
+  .desktop-sidebar { display: none; }
+  .mobile-toggle { display: grid; }
+  .topbar { @apply min-h-16; }
+  .home { @apply gap-4; }
 }

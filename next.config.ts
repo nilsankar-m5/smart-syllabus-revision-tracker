@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  devIndicators: { position: "top-right" },
   turbopack: {
     rules: {
       "*.css": {
