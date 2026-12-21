@@ -26,7 +26,7 @@ export interface StudyDocument {
 export interface PracticeItem {
   id: string;
   subjectId: string;
-  documentId: string;
+  documentId?: string;
   chapterId: string;
   topicId?: string;
   kind: PracticeKind;

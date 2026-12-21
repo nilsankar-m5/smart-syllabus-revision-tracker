@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { ActionLink, Card } from "@/components/ui/surfaces";
+import { PracticeDeck } from "@/features/practice/practice-deck";
 import { chapterHref, readChapter } from "@/lib/db/reading";
 import { PersonalNotes } from "./personal-notes";
 import { ReadingText } from "./reading-text";
@@ -108,7 +109,7 @@ export function ChapterWorkspace({ subjectId, chapterId }: { subjectId: string; 
             <ReadingText key={entry.id} target={target} title={entry.title}
               text={entry.text ?? ""} source={source} />
           ) : panel === "My Notes" ? <PersonalNotes key={entry.id} target={target} /> : (
-            <Card><h2>Practise</h2><p>Interactive practice will be available in a later milestone.</p></Card>
+            <PracticeDeck subjectId={subjectId} chapterId={chapterId} chapters={[chapter]} embedded />
           )}
           <nav aria-label="Topic navigation" className="flex flex-wrap items-center justify-between gap-3">
             {entries[index - 1] ? (

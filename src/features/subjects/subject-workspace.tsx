@@ -49,7 +49,7 @@ export function SubjectWorkspace({ id }: { id: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={tabStyle} aria-pressed={!showNotes} onClick={() => setShowNotes(false)}>Units &amp; Topics</button>
         <button type="button" className={tabStyle} aria-pressed={showNotes} onClick={() => setShowNotes(true)}>Study Notes</button>
-        <Link className={tabStyle} href="/practice">Practice</Link>
+        <Link className={tabStyle} href={`/practice?subject=${encodeURIComponent(id)}`}>Practice</Link>
         <Link className={tabStyle} href="/revision">Revision Planner</Link>
       </div>
       <Card>

@@ -1,4 +1,4 @@
-import type { ReadingTarget } from "../../types/reading";
+import type { ReadingActivity, ReadingTarget } from "../../types/reading";
 import { getDatabase } from "./database";
 import { creationOrder } from "./syllabus";
 import { SyllabusError } from "./syllabus-input";
@@ -40,25 +40,29 @@ export function startReading(target: ReadingTarget) {
     if (!record?.text?.trim()) throw new SyllabusError("This reading material is no longer available.");
     const id = readingKey(target);
     const existing = await db.learning_logs.get(id);
+    const previous = existing?.kind === "reading" ? existing : undefined;
     const now = Date.now();
-    await db.learning_logs.put({
-      ...target, id, kind: "reading", firstViewedAt: existing?.firstViewedAt ?? now,
-      lastViewedAt: now, progress: existing?.progress ?? 0,
-    });
-    return existing?.progress ?? 0;
+    const activity: ReadingActivity = {
+      ...target, id, kind: "reading", firstViewedAt: previous?.firstViewedAt ?? now,
+      lastViewedAt: now, progress: previous?.progress ?? 0,
+    };
+    await db.learning_logs.put(activity);
+    return previous?.progress ?? 0;
   });
 }
 
 export async function saveReadingProgress(target: ReadingTarget, progress: number) {
   if (!Number.isFinite(progress)) return;
-  await getDatabase().learning_logs.update(readingKey(target), { progress: Math.min(1, Math.max(0, progress)) });
+  await getDatabase().learning_logs.update(readingKey(target), (activity) => {
+    if (activity.kind === "reading") activity.progress = Math.min(1, Math.max(0, progress));
+  });
 }
 
 export function latestReading() {
   const db = getDatabase();
   return db.transaction("r", [db.learning_logs, db.subjects, db.chapters, db.topics], async () => {
     const activity = await db.learning_logs.orderBy("lastViewedAt").last();
-    if (!activity) return null;
+    if (activity?.kind !== "reading") return null;
     const item = await lookupTarget(db, activity);
     const subject = await db.subjects.get(activity.subjectId);
     if (!subject || !item) return null;

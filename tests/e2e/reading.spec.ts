@@ -109,7 +109,8 @@ test("reads a reviewed PDF, navigates topics, restores position and keeps person
   await expect(page).toHaveURL(chapterUrl);
   await expect.poll(position).toBeCloseTo(0.55, 2);
   await page.getByRole("button", { name: "Practise" }).click();
-  await expect(page.getByText("Interactive practice will be available in a later milestone.")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Practice type" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Reveal answer" })).toBeVisible();
   await page.getByRole("button", { name: "Read", exact: true }).click();
 
   await page.setViewportSize({ width: 390, height: 844 });

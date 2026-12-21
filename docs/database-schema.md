@@ -36,3 +36,9 @@ Subject deletion removes its imported documents and practice. Chapter or topic d
 | `learning_logs` | `ReadingActivity` has a stable `id` per reading target, `kind: "reading"`, `subjectId`, `chapterId`, optional `topicId`, `firstViewedAt`, `lastViewedAt`, and fractional `progress` between 0 and 1. | `id, subjectId, chapterId, topicId, lastViewedAt` |
 
 An exploration record is created when the Read panel renders non-empty imported text for a chapter overview or topic. Revisiting updates that record without creating duplicate explorations. This measures opening available reading material. Note creation can be counted from the stored notes and their creation timestamps. Reading progress describes scroll position within the active reading panel. Home resumes the latest reading target by `lastViewedAt`. Subject, chapter and topic deletion removes their notes and reading records in the same transaction as their other dependent data. Existing imported text and practice rows require no migration.
+
+## Version 4 · Practice Studio
+
+Manual `PracticeItem` records use the existing `practice_items` store and its chapter and subject indexes. Their `documentId` is absent and page arrays are empty. Editing an imported item changes only the prompt and answer and retains document and page references.
+
+`learning_logs` now accepts `ReadingActivity | PracticeActivity`, distinguished by `kind`. `PracticeActivity` stores a UUID `id`, `subjectId`, `chapterId`, optional `topicId`, `practiceItemId`, the item `itemKind`, an `action` of `reveal` or `check`, and `occurredAt`. It stores no submitted text or evaluation result. The store adds a `practiceItemId` index so removing an item can remove its activity in the same transaction. Practice events omit `lastViewedAt` and do not enter the reading resume index. Existing imported items and reading logs stay readable.

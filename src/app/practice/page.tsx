@@ -1,5 +1,6 @@
-import { ModulePlaceholder } from "@/components/ui/module-placeholder";
+import { Suspense } from "react";
+import { PracticeStudio } from "@/features/practice/practice-studio";
 
 export default function Page() {
-  return <ModulePlaceholder title="Practice Studio" />;
+  return <Suspense fallback={<p role="status">Loading Practice Studio…</p>}><PracticeStudio /></Suspense>;
 }
