@@ -2,6 +2,7 @@ import type { PracticeKind } from "../../types/imported-material";
 import type { PracticeActivity } from "../../types/practice";
 import { getDatabase } from "./database";
 import { creationOrder } from "./syllabus";
+import { flashcardScheduleId } from "./revision";
 import { SyllabusError } from "./syllabus-input";
 
 export function practiceChapters(subjectId: string) {
@@ -47,8 +48,9 @@ export async function editPractice(id: string, prompt: string, answer: string) {
 
 export function deletePractice(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.practice_items, db.learning_logs], async () => {
+  return db.transaction("rw", [db.practice_items, db.learning_logs, db.revision_schedules], async () => {
     await db.learning_logs.where("practiceItemId").equals(id).delete();
+    await db.revision_schedules.delete(flashcardScheduleId(id));
     await db.practice_items.delete(id);
   });
 }

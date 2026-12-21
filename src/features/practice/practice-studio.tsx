@@ -14,10 +14,12 @@ export function PracticeStudio() {
   const params = useSearchParams();
   const initialSubject = params.get("subject") ?? "";
   const initialChapter = params.get("chapter") ?? "";
-  return <StudioSelection key={initialSubject + ":" + initialChapter} initialSubject={initialSubject} initialChapter={initialChapter} />;
+  const initialCard = params.get("card") ?? "";
+  return <StudioSelection key={initialSubject + ":" + initialChapter + ":" + initialCard}
+    initialSubject={initialSubject} initialChapter={initialChapter} initialCard={initialCard} />;
 }
 
-function StudioSelection({ initialSubject, initialChapter }: { initialSubject: string; initialChapter: string }) {
+function StudioSelection({ initialSubject, initialChapter, initialCard }: { initialSubject: string; initialChapter: string; initialCard: string }) {
   const subjects = useLiveQuery(() => listSubjects().catch(() => null));
   const [subject, setSubject] = useState(initialSubject);
   const [chapter, setChapter] = useState(initialChapter);
@@ -57,5 +59,6 @@ function StudioSelection({ initialSubject, initialChapter }: { initialSubject: s
       </div>
     </div>
   );
-  return <PracticeDeck key={subjectId + ":" + (chapterId ?? "")} subjectId={subjectId} chapterId={chapterId} chapters={chapters} filters={filters} />;
+  return <PracticeDeck key={subjectId + ":" + (chapterId ?? "")} subjectId={subjectId} chapterId={chapterId}
+    chapters={chapters} filters={filters} initialCard={subjectId === initialSubject && chapterId === initialChapter ? initialCard : undefined} />;
 }

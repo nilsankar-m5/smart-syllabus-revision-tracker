@@ -4,6 +4,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
 import { Card } from "@/components/ui/surfaces";
 import { RecordDialog } from "@/features/subjects/record-dialog";
+import { FlashcardRecall } from "@/features/revision/flashcard-recall";
 import { deletePractice, listPractice, recordPractice } from "@/lib/db/practice";
 import { checkAnswer } from "@/lib/learning/check-answer";
 import type { PracticeItem, StudyDocument } from "@/types/imported-material";
@@ -84,21 +85,23 @@ function PracticePrompt({ item, document, index, count }: {
           <p className="mt-2">Answer source · {pageLabel(item.answerSourcePages, document)}</p>
         )}
       </div>
+      {item.kind === "flashcard" && <FlashcardRecall id={item.id} visible={visible} />}
       {document && <p className="wrap-anywhere">Source · {document.fileName}{item.sourcePages.length > 0 && ` · ${pageLabel(item.sourcePages, document)}`}</p>}
       {historyError && <p role="status">This practice action could not be saved to history.</p>}
     </div>
   );
 }
 
-export function PracticeDeck({ subjectId, chapterId, chapters, filters, embedded = false }: {
+export function PracticeDeck({ subjectId, chapterId, chapters, filters, embedded = false, initialCard = "" }: {
   subjectId: string;
   chapterId?: string;
   chapters: Chapter[];
   filters?: ReactNode;
   embedded?: boolean;
+  initialCard?: string;
 }) {
   const [mode, setMode] = useState<Mode>("flashcard");
-  const [position, setPosition] = useState({ id: "", index: 0 });
+  const [position, setPosition] = useState({ id: initialCard, index: 0 });
   const [editing, setEditing] = useState<"new" | PracticeItem>();
   const [deleting, setDeleting] = useState<PracticeItem>();
   const [revision, setRevision] = useState(0);

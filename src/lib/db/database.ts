@@ -1,8 +1,9 @@
-import Dexie, { type EntityTable } from "dexie";
+import Dexie, { type EntityTable, type Table } from "dexie";
 import type { Chapter, Subject, Topic } from "../../types/syllabus";
 import type { PracticeItem, StudyDocument } from "../../types/imported-material";
 import type { PersonalNote, ReadingActivity } from "../../types/reading";
 import type { PracticeActivity } from "../../types/practice";
+import type { FlashcardSchedule, ManualSession } from "../../types/revision";
 
 class SyllabusDatabase extends Dexie {
   subjects!: EntityTable<Subject, "id">;
@@ -12,6 +13,7 @@ class SyllabusDatabase extends Dexie {
   practice_items!: EntityTable<PracticeItem, "id">;
   notes!: EntityTable<PersonalNote, "id">;
   learning_logs!: EntityTable<ReadingActivity | PracticeActivity, "id">;
+  revision_schedules!: Table<ManualSession | FlashcardSchedule, string>;
 
   constructor() {
     super("smart-syllabus-revision-tracker");
@@ -30,6 +32,9 @@ class SyllabusDatabase extends Dexie {
     });
     this.version(4).stores({
       learning_logs: "id, subjectId, chapterId, topicId, lastViewedAt, practiceItemId",
+    });
+    this.version(5).stores({
+      revision_schedules: "id, subjectId, chapterId, topicId, date",
     });
   }
 }

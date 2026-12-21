@@ -67,7 +67,7 @@ export async function updateSubject(id: string, name: string, remarks: string) {
 
 export function deleteSubject(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.subjects, db.chapters, db.topics, db.documents, db.practice_items, db.notes, db.learning_logs], async () => {
+  return db.transaction("rw", [db.subjects, db.chapters, db.topics, db.documents, db.practice_items, db.notes, db.learning_logs, db.revision_schedules], async () => {
     const chapters = db.chapters.where("subjectId").equals(id);
     const chapterIds = await chapters.primaryKeys();
     await db.topics.where("chapterId").anyOf(chapterIds).delete();
@@ -76,6 +76,7 @@ export function deleteSubject(id: string) {
     await db.documents.where("subjectId").equals(id).delete();
     await db.notes.where("subjectId").equals(id).delete();
     await db.learning_logs.where("subjectId").equals(id).delete();
+    await db.revision_schedules.where("subjectId").equals(id).delete();
     await db.subjects.delete(id);
   });
 }
@@ -97,11 +98,12 @@ export async function updateChapter(id: string, title: string) {
 
 export function deleteChapter(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.chapters, db.topics, db.practice_items, db.notes, db.learning_logs], async () => {
+  return db.transaction("rw", [db.chapters, db.topics, db.practice_items, db.notes, db.learning_logs, db.revision_schedules], async () => {
     await db.topics.where("chapterId").equals(id).delete();
     await db.practice_items.where("chapterId").equals(id).delete();
     await db.notes.where("chapterId").equals(id).delete();
     await db.learning_logs.where("chapterId").equals(id).delete();
+    await db.revision_schedules.where("chapterId").equals(id).delete();
     await db.chapters.delete(id);
   });
 }
@@ -123,10 +125,11 @@ export async function updateTopic(id: string, title: string) {
 
 export function deleteTopic(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.topics, db.practice_items, db.notes, db.learning_logs], async () => {
+  return db.transaction("rw", [db.topics, db.practice_items, db.notes, db.learning_logs, db.revision_schedules], async () => {
     await db.practice_items.where("topicId").equals(id).delete();
     await db.notes.where("topicId").equals(id).delete();
     await db.learning_logs.where("topicId").equals(id).delete();
+    await db.revision_schedules.where("topicId").equals(id).delete();
     await db.topics.delete(id);
   });
 }

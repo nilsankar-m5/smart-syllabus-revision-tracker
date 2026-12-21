@@ -42,3 +42,12 @@ An exploration record is created when the Read panel renders non-empty imported 
 Manual `PracticeItem` records use the existing `practice_items` store and its chapter and subject indexes. Their `documentId` is absent and page arrays are empty. Editing an imported item changes only the prompt and answer and retains document and page references.
 
 `learning_logs` now accepts `ReadingActivity | PracticeActivity`, distinguished by `kind`. `PracticeActivity` stores a UUID `id`, `subjectId`, `chapterId`, optional `topicId`, `practiceItemId`, the item `itemKind`, an `action` of `reveal` or `check`, and `occurredAt`. It stores no submitted text or evaluation result. The store adds a `practiceItemId` index so removing an item can remove its activity in the same transaction. Practice events omit `lastViewedAt` and do not enter the reading resume index. Existing imported items and reading logs stay readable.
+
+## Version 5 · Revision scheduling
+
+The `revision_schedules` store uses `id, subjectId, chapterId, topicId, date`. Each record has an explicit kind.
+
+- `ManualSession` has a UUID ID, subject, optional chapter, preferred local calendar date, optional duration in minutes, creation/update timestamps and calendar sequence. Rescheduling updates that record in place within a transaction. Export uses its stable ID and sequence.
+- `FlashcardSchedule` has a stable ID prefixed with `flashcard:` derived from the individual practice item ID. It records subject, chapter, optional topic, SM-2 repetition count, ease factor, interval in days, next recommended date, last reviewed calendar date and last quality. Only flashcard items are eligible.
+
+Dates use sortable `YYYY-MM-DD` calendar strings. Adding days uses UTC calendar arithmetic on the local date captured at the time of rating, independent of daylight saving changes. The first two successful intervals are one and six days. Subsequent intervals round up using the prior ease factor. A rating below 3 resets repetitions and recommends the next calendar day. Ease updates after every rating and is floored at 1.3. Deletion of a subject, chapter, topic or flashcard removes the corresponding revision records transactionally. Calendar exports contain manual plans as all-day events. Optional duration is included in the event description.
