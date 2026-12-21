@@ -1,0 +1,44 @@
+name: Quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PLAYWRIGHT_PRODUCTION: "1"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          cache: npm
+      - run: npm ci
+      - name: ESLint
+        run: npm run lint
+      - name: Route types and TypeScript
+        run: |
+          npm exec -- next typegen
+          npm exec -- tsc --noEmit
+      - name: Unit tests
+        run: npm exec -- vitest run
+      - name: Production build
+        run: npm run build
+      - name: Install browsers and system dependencies
+        run: npm exec -- playwright install --with-deps chromium firefox webkit
+      - name: Chromium, Firefox and WebKit
+        run: |
+          for browser in chromium firefox webkit; do
+            PLAYWRIGHT_BROWSER="$browser" npm exec -- playwright test --workers=1 --output=".next/playwright-$browser"
+          done

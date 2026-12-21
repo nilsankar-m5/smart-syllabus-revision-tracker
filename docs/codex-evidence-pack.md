@@ -1,5 +1,18 @@
 # Codex Evidence Pack
 
+## Lifecycle evidence through M11A
+
+| Stage | Status | Evidence |
+| --- | --- | --- |
+| Understand | Complete | The [approved requirements](../AGENTS.md) define the study problem, local storage and privacy boundaries, and a supportive workflow. |
+| Plan | Complete | The Engineer approved the milestone scope and the 15 Figma references inventoried below. The [architecture](architecture.md) and [database schema](database-schema.md) capture the implemented decisions. |
+| Build | Complete locally | M2–M9 built the responsive workspace, IndexedDB repositories, browser PDF pipeline, reading, practice, revision, analytics, data controls, and guide. Each milestone records its implementation and observed results below. |
+| Test | Complete locally for the audited scope | M10 verified 16 Vitest tests, 13 Playwright scenarios across Chromium, Firefox and WebKit, the production build, and targeted accessibility checks. Known coverage limits are in the [release checklist](release-checklist.md). |
+| Review | Complete locally for the audited scope | M10 records cleanup, the tracked-history audit, browser-specific fixes, contrast improvements and the final axe-core scan. |
+| Document | Complete locally | The [README](../README.md), in-app guide, architecture and algorithm notes, physical schema, limitations and release checklist reflect the current application. |
+| Ship | Prepared locally | [Vercel configuration](../vercel.json) and the [release checklist](release-checklist.md) are ready for review. Publication, hosted preview and production remain pending. |
+| Automate | Configured locally | The [GitHub Actions workflow](../.github/workflows/quality.yml) defines quality, unit, production build and browser checks. Hosted execution remains pending. |
+
 ## M1 · Project Foundation
 
 | Lifecycle stage | Evidence |
@@ -140,3 +153,10 @@ Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The P
 - Ran all 13 Playwright scenarios on each local production browser engine. Chromium and Firefox passed all 13 on the first run. WebKit initially passed 11, with a skip-link focus failure and a timeout in the revision test. Made the skip-link focus explicit and narrowed the revision locator to the loaded subject workspace. The guide, reading and revision scenarios then passed on all three engines. The suite covered local PDF worker requests, transactional import and deletion rollback, database upgrades, private notes, revision date handling and calendar download, application-only reset and narrow layouts.
 - Improved small action-text contrast and named both complementary landmarks on the chapter screen. A temporary axe-core 4.14.1 audit detected one duplicate landmark before the fix and zero violations or incomplete checks across the final 12 audited desktop and mobile states in Chromium. Keyboard and focus behaviour were exercised in Playwright. This is a targeted automated accessibility review.
 - Actual Safari devices, manual screen-reader testing, an encrypted PDF fixture and import into external calendar apps remain unverified. No remote or deployment was created.
+
+## M11A · Local Release Preparation
+
+- Finalized local setup and usage instructions, architecture and algorithms, repository guidance, limitations, and a release checklist. The lifecycle table distinguishes completed local work from pending hosted verification.
+- Added a GitHub Actions workflow for ESLint, route generation, TypeScript, Vitest, one production build and browser tests on the three verified Playwright engines. Prepared Vercel configuration for the Next.js preset and standardized the Node major at 24.x.
+- Locally parsed the workflow YAML and deployment JSON, confirmed manifest and lockfile parity, resolved documentation links, and ran an offline npm install dry run, TypeScript and focused ESLint. Ran one Chromium smoke scenario using Playwright's new production-server mode and the existing M10 build. The smoke passed with Node's existing color-environment notice. Reused the M10 full verification and did not rerun its production build or complete suites.
+- GitHub Actions has not run on a hosted runner. Remote publication, Vercel preview and production, release publication, and competition submission remain pending Engineer approval.

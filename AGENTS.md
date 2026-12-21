@@ -59,7 +59,6 @@ Implement only the assigned milestone. Report results and wait for approval befo
 - Dexie React Hooks
 - PDF.js through pdfjs-dist
 - Lucide React
-- Recharts
 - Motion (formerly Framer Motion)
 - Vitest
 - Playwright
@@ -273,15 +272,9 @@ Do not persist the raw PDF.
 
 ## 12. Learning Engine Integration
 
-The learning-engine-poc/ directory contains the reference implementation of the previously validated deterministic learning engine.
+The browser-compatible learning engine and PDF pipeline live in `src/lib/learning/` and `src/lib/pdf/`. Preserve validated extraction and processing behaviour using the production tests in `tests/unit/` and `tests/e2e/`.
 
-Inspect and reuse its relevant source code and synthetic tests.
-
-Adapt Node-specific JavaScript into browser-compatible TypeScript modules.
-
-Do not assume that the existing PoC can run unchanged inside the browser.
-
-Preserve validated extraction and processing behaviour.
+The temporary PoC was removed in M10. Its source and synthetic tests remain available in commit `d4b57d3`. Keep any local PoC output out of Git.
 
 The engine must support:
 
@@ -534,7 +527,6 @@ Maintain the following modular structure where applicable:
 
     design/
     docs/
-    public/
     src/
       app/
       components/
@@ -547,23 +539,25 @@ Maintain the following modular structure where applicable:
         revision/
         analytics/
         data-management/
+        upload/
       lib/
         db/
         pdf/
         learning/
         revision/
         calendar/
+        analytics/
       types/
-      hooks/
     tests/
       unit/
       e2e/
+      fixtures/
     .github/
       workflows/
-
-Keep the PoC directory as a temporary integration reference.
-
-Do not import production modules directly from the temporary PoC directory.
+    next.config.ts
+    playwright.config.ts
+    vitest.config.mjs
+    vercel.json
 
 Keep business logic independent of UI components.
 
@@ -609,9 +603,13 @@ M10 - Testing and Review
 - Integration tests, browser tests and regression verification.
 - Codex code review and issue resolution.
 
-M11 - Documentation and Deployment
-- README, Evidence Pack, GitHub Actions and Vercel deployment.
-- Final submission preparation.
+M11A - Local Release Preparation
+- Final README, architecture, algorithm documentation, and Evidence Pack.
+- Local GitHub Actions and Vercel configuration, release limits and checklist.
+
+M11B - Publication and Deployment
+- Engineer-approved GitHub publication and hosted CI verification.
+- Vercel preview, production release and competition submission.
 
 Do not proceed beyond the assigned milestone without approval.
 

@@ -1,22 +1,46 @@
 # Smart Syllabus & Revision Tracker
 
-A local-first study workspace by H Nilsankar Singha for the GeeksforGeeks × OpenAI Build with Codex competition. Organize syllabuses, review PDF imports, read study notes, practise concepts and plan revisions at your own pace.
+A local-first study workspace by H Nilsankar Singha of Nilsankar’s Lab, developed for the GeeksforGeeks × OpenAI Build with Codex competition. Organize syllabuses, read study notes, practise concepts and plan revisions at your own pace.
 
-See [AGENTS.md](AGENTS.md) for the approved requirements and [the Codex Evidence Pack](docs/codex-evidence-pack.md) for implementation and verification.
+## Set up locally
 
-## Local development
+Use Node.js 24.x and npm. Run these commands from the repository root.
 
-With the project dependencies installed, run `npm run dev` and open [localhost:3000](http://localhost:3000). The foundation was verified with Node.js 24.22.1 and npm 12.2.3.
+```sh
+npm ci
+npm run dev
+```
 
-Run checks from the repository root.
+Open [localhost:3000](http://localhost:3000). The app needs no account, environment secrets or database server.
+
+## Use the app
+
+1. Open **Upload Documents**, choose a subject and document type, and select a PDF with selectable text. Review and edit the extracted chapters, topics and practice before confirming the import.
+2. Open a subject from **My Subjects**. Use **Study** to read a topic, **My Notes** for personal notes, and **Focus Reading Mode** for a wider reader. Home offers **Continue Learning** after you read study text.
+3. Use **Practice Studio** to reveal flashcards, check fill-in-the-blank responses, or create and edit items. An optional recall rating sets the next recommended date for that flashcard.
+4. Use **Revision Planner** to add, start, reschedule, remove or export manual sessions. Manual plans are exported as all-day `.ics` events. Recommended flashcard revisions appear separately.
+5. Use **Learning Analytics** to see reading, practice and note activity. Use **Data Management** to inspect storage, delete a subject or reset the app by typing `DELETE`. This removes local study data.
+
+The in-app **User Guide** covers the full workflow. PDFs are processed locally and raw files are discarded after extraction. Study records live in IndexedDB for this browser and site. Clearing site storage may remove them.
+
+## Verify locally
 
 ```sh
 npm run lint
 npm exec -- next typegen
 npm exec -- tsc --noEmit
 npm exec -- vitest run
-npm exec -- playwright test
 npm run build
+npm exec -- playwright install chromium
+npm exec -- playwright test
 ```
 
-Playwright defaults to Chromium. Install the corresponding Playwright browser and set `PLAYWRIGHT_BROWSER` to `firefox` or `webkit` to test another engine. Set `PLAYWRIGHT_BASE_URL` to use an existing local server.
+Playwright defaults to Chromium and starts the dev server when run with its default settings. Set `PLAYWRIGHT_PRODUCTION=1` after building to test the production server. To use Firefox or WebKit, install that browser and set `PLAYWRIGHT_BROWSER` to `firefox` or `webkit`. `PLAYWRIGHT_BASE_URL` points tests at an already running local server. Tests use isolated browser contexts and synthetic data.
+
+## Project documentation
+
+- [Architecture and algorithms](docs/architecture.md)
+- [IndexedDB schema](docs/database-schema.md)
+- [Release checklist and known limitations](docs/release-checklist.md)
+- [Codex Evidence Pack](docs/codex-evidence-pack.md)
+- [Approved project requirements](AGENTS.md)
