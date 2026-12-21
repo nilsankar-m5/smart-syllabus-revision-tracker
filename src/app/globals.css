@@ -68,6 +68,7 @@ button { cursor: pointer; }
   @apply flex min-h-[77px] items-center gap-3 border-b border-line text-xl font-semibold;
   padding-inline: var(--gutter);
 }
+.workspace { overflow-x: clip; }
 .content { padding: clamp(1.5rem, 3vw, 2.25rem) var(--gutter) 2.5rem; }
 .home { @apply grid gap-6; }
 .welcome { @apply mb-3; }
@@ -111,6 +112,13 @@ dialog::backdrop { background: rgb(48 59 80 / 43%); }
 .about-dialog p, .about-dialog form { @apply mt-4; }
 .about-dialog .lab { @apply mt-2 inline-block underline; }
 .project-about p.lab { @apply block no-underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-about {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
 
 @media (forced-colors: active) {
   :focus-visible { outline-color: CanvasText; }

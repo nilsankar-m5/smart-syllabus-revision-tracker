@@ -160,3 +160,9 @@ Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The P
 - Added a GitHub Actions workflow for ESLint, route generation, TypeScript, Vitest, one production build and browser tests on the three verified Playwright engines. Prepared Vercel configuration for the Next.js preset and standardized the Node major at 24.x.
 - Locally parsed the workflow YAML and deployment JSON, confirmed manifest and lockfile parity, resolved documentation links, and ran an offline npm install dry run, TypeScript and focused ESLint. Ran one Chromium smoke scenario using Playwright's new production-server mode and the existing M10 build. The smoke passed with Node's existing color-environment notice. Reused the M10 full verification and did not rerun its production build or complete suites.
 - GitHub Actions has not run on a hosted runner. Remote publication, Vercel preview and production, release publication, and competition submission remain pending Engineer approval.
+
+### Final UI animation refinement
+
+- Route navigation now moves content 12 pixels from left to right while fading in over 300 ms. The initial rendered page, sidebar and header keep their positions.
+- About rises and fades in over 350 ms, and reverses that motion before native dialog closure. Escape and Close restore focus to the button that opened it, including from the mobile drawer. Reduced motion skips both effects.
+- All three focused Chrome Playwright scenarios passed. The checks sampled intermediate position and opacity, verified the stationary shell, checked modal focus and dismissal, and covered switching to reduced motion before reopening About. TypeScript and focused ESLint passed. No production build was repeated.

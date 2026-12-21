@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Info, X, createLucideIcon } from "lucide-react";
 import { motion, useAnimate, useReducedMotion, type Transition } from "motion/react";
-import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { moduleRoutes, navigation } from "./routes";
 import { sidebarPreferenceKey } from "@/lib/sidebar-preference";
 
@@ -15,6 +15,12 @@ const labelVariants = {
   expanded: { opacity: 1 },
   collapsed: { opacity: 0 },
 };
+
+const aboutTransition = { duration: 0.35, ease: "easeInOut" as const };
+
+function prefersReducedMotion() {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 function useActivePath() {
   const pathname = usePathname();
@@ -51,7 +57,12 @@ function RouteTitle() {
 
 function RouteTransition({ play }: { play: () => void | (() => void) }) {
   const pathname = usePathname();
-  useEffect(() => play(), [pathname, play]);
+  const previous = useRef(pathname);
+  useLayoutEffect(() => {
+    if (previous.current === pathname) return;
+    previous.current = pathname;
+    return play();
+  }, [pathname, play]);
   return null;
 }
 
@@ -65,14 +76,44 @@ export function AppShell({ children, version }: { children: ReactNode; version: 
     ease: "easeInOut" as const,
   };
   const drawer = useRef<HTMLDialogElement>(null);
-  const about = useRef<HTMLDialogElement>(null);
   const [content, animate] = useAnimate<HTMLElement>();
+  const [about, animateAbout] = useAnimate<HTMLDialogElement>();
+  const closingAbout = useRef(false);
+  const aboutTrigger = useRef<HTMLButtonElement | null>(null);
 
   const playRouteTransition = useCallback(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const transition = animate(content.current, { opacity: [0.9, 1] }, { duration: 0.18 });
+    if (prefersReducedMotion()) return;
+    const transition = animate(content.current, { x: [-12, 0], opacity: [0.78, 1] }, { duration: 0.3, ease: "easeOut" });
     return () => { transition.complete(); };
   }, [animate, content]);
+
+  function openAbout(trigger: HTMLButtonElement) {
+    const dialog = about.current;
+    if (dialog.open) return;
+    aboutTrigger.current = trigger;
+    dialog.showModal();
+    if (!prefersReducedMotion()) {
+      animateAbout(dialog, { y: [18, 0], opacity: [0, 1] }, aboutTransition);
+    }
+    dialog.querySelector("h2")?.focus({ preventScroll: true });
+  }
+
+  async function closeAbout() {
+    const dialog = about.current;
+    if (!dialog.open || closingAbout.current) return;
+    closingAbout.current = true;
+    try {
+      if (!prefersReducedMotion()) {
+        await animateAbout(dialog, { y: 18, opacity: 0 }, aboutTransition);
+      }
+    } finally {
+      dialog.close();
+      aboutTrigger.current?.focus({ preventScroll: true });
+      dialog.style.removeProperty("transform");
+      dialog.style.removeProperty("opacity");
+      closingAbout.current = false;
+    }
+  }
 
   useEffect(() => {
     try {
@@ -133,10 +174,7 @@ export function AppShell({ children, version }: { children: ReactNode; version: 
       </Suspense>
       <div className="sidebar-footer">
         <button className="nav-item" type="button" aria-label="About" title="About" aria-haspopup="dialog"
-          onClick={() => {
-            about.current?.showModal();
-            about.current?.querySelector("h2")?.focus();
-          }}>
+          onClick={(event) => openAbout(event.currentTarget)}>
           <Info aria-hidden="true" />
           <motion.span className="sidebar-label" variants={labelVariants} transition={sidebarTransition}>About</motion.span>
         </button>
@@ -174,7 +212,8 @@ export function AppShell({ children, version }: { children: ReactNode; version: 
     <dialog id="navigation-drawer" className="drawer sidebar" ref={drawer} aria-label="Navigation">
       {renderSidebar(true)}
     </dialog>
-    <dialog ref={about} className="about-dialog project-about" aria-labelledby="about-title" aria-describedby="about-description">
+    <dialog ref={about} className="about-dialog project-about" aria-labelledby="about-title" aria-describedby="about-description"
+      onCancel={(event) => { event.preventDefault(); void closeAbout(); }}>
       <BookOpen aria-hidden="true" className="mx-auto mb-4 size-6 text-accent" />
       <h2 id="about-title" tabIndex={-1}>Smart Syllabus &amp; Revision Tracker</h2>
       <p className="text-center text-sm text-muted-copy">Version {version}</p>
@@ -186,7 +225,9 @@ export function AppShell({ children, version }: { children: ReactNode; version: 
         <a className="lab wrap-anywhere" href="https://nilsankar.vercel.app/">https://nilsankar.vercel.app/</a>
       </div>
       <p className="text-sm text-muted-copy">Local-first and privacy-focused. © 2026</p>
-      <form method="dialog" className="flex justify-end"><button className="action">Close</button></form>
+      <form method="dialog" className="flex justify-end" onSubmit={(event) => { event.preventDefault(); void closeAbout(); }}>
+        <button className="action">Close</button>
+      </form>
     </dialog>
   </>;
 }
