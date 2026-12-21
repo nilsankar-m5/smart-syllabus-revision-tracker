@@ -13,3 +13,17 @@ Each `id` is a generated UUID string and the primary key. Timestamps are millise
 IndexedDB foreign keys are enforced by the repository. Child creation checks the parent in the same read-write transaction as insertion. Chapter deletion removes its topics in one transaction. Subject deletion removes the subject, its chapters, and topics under those chapters in one transaction. A failed operation rolls back its entire transaction. Workspace and list reads use read transactions across their relevant stores.
 
 Documents, notes, practice items, revision schedules, learning logs and settings are reserved for their owning milestones. Their migrations must extend the schema version and the deletion paths for related records. Manual sessions and automatic flashcard schedules will use distinct record types. The existing sidebar preference remains in localStorage.
+
+## Version 2 · Reviewed PDF imports
+
+Version 2 adds two stores and extends the existing chapter and topic interfaces with optional fields. Version 1 rows retain their shape and remain readable.
+
+| Store | Interface and key fields | Dexie indexes |
+| --- | --- | --- |
+| `documents` | `StudyDocument` has a UUID `id`, `subjectId`, `fileName`, document `type`, `remarks`, physical page numbers and optional page labels in `pages`, and `createdAt`. | `id, subjectId` |
+| `practice_items` | `PracticeItem` has a UUID `id`, `subjectId`, `documentId`, `chapterId`, optional `topicId`, `kind`, `prompt`, `answer`, question and answer source pages, and `createdAt`. | `id, subjectId, chapterId, topicId` |
+| `chapters`, `topics` | Imported rows add `documentId`, reviewed `text`, physical `sourcePages`, and `sourceOrder` to preserve order within an import. | Unchanged |
+
+A reviewed import writes the subject (creating it or updating its remarks), document, chapter, topic and practice rows in one transaction. Topic ancestry resolves to subject through its chapter. Every practice item is associated with the imported document and its reviewed chapter, and with a topic when available. The document stores page metadata. Approved text is stored in the chapter and topic records. Raw PDF bytes and transient PDF.js glyph data are never persisted.
+
+Subject deletion removes its imported documents and practice. Chapter or topic deletion removes its associated practice. The document record stays attached to the subject when an individual chapter or topic is removed.

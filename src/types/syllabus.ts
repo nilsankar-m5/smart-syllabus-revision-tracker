@@ -1,3 +1,5 @@
+import type { ImportedContent } from "./imported-material";
+
 export interface Subject {
   id: string;
   name: string;
@@ -5,14 +7,14 @@ export interface Subject {
   createdAt: number;
 }
 
-export interface Chapter {
+export interface Chapter extends ImportedContent {
   id: string;
   subjectId: string;
   title: string;
   createdAt: number;
 }
 
-export interface Topic {
+export interface Topic extends ImportedContent {
   id: string;
   chapterId: string;
   title: string;

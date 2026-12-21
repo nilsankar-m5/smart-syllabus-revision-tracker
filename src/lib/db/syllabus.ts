@@ -6,10 +6,10 @@ function newRecord() {
 }
 
 function creationOrder(
-  a: { createdAt: number; id: string },
-  b: { createdAt: number; id: string },
+  a: { createdAt: number; id: string; sourceOrder?: number },
+  b: { createdAt: number; id: string; sourceOrder?: number },
 ) {
-  return a.createdAt - b.createdAt || a.id.localeCompare(b.id);
+  return a.createdAt - b.createdAt || (a.sourceOrder ?? 0) - (b.sourceOrder ?? 0) || a.id.localeCompare(b.id);
 }
 
 export function listSubjects() {
@@ -66,11 +66,13 @@ export async function updateSubject(id: string, name: string, remarks: string) {
 
 export function deleteSubject(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.subjects, db.chapters, db.topics], async () => {
+  return db.transaction("rw", [db.subjects, db.chapters, db.topics, db.documents, db.practice_items], async () => {
     const chapters = db.chapters.where("subjectId").equals(id);
     const chapterIds = await chapters.primaryKeys();
     await db.topics.where("chapterId").anyOf(chapterIds).delete();
     await chapters.delete();
+    await db.practice_items.where("subjectId").equals(id).delete();
+    await db.documents.where("subjectId").equals(id).delete();
     await db.subjects.delete(id);
   });
 }
@@ -92,8 +94,9 @@ export async function updateChapter(id: string, title: string) {
 
 export function deleteChapter(id: string) {
   const db = getDatabase();
-  return db.transaction("rw", [db.chapters, db.topics], async () => {
+  return db.transaction("rw", [db.chapters, db.topics, db.practice_items], async () => {
     await db.topics.where("chapterId").equals(id).delete();
+    await db.practice_items.where("chapterId").equals(id).delete();
     await db.chapters.delete(id);
   });
 }
@@ -114,5 +117,9 @@ export async function updateTopic(id: string, title: string) {
 }
 
 export function deleteTopic(id: string) {
-  return getDatabase().topics.delete(id);
+  const db = getDatabase();
+  return db.transaction("rw", [db.topics, db.practice_items], async () => {
+    await db.practice_items.where("topicId").equals(id).delete();
+    await db.topics.delete(id);
+  });
 }

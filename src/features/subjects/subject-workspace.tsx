@@ -42,7 +42,7 @@ export function SubjectWorkspace({ id }: { id: string }) {
           <h1 className="wrap-anywhere">{subject.name}</h1>
           {subject.remarks && <p className="mt-3 wrap-anywhere whitespace-pre-wrap text-muted-copy">{subject.remarks}</p>}
         </div>
-        <ActionLink href="/upload">+ Add Material</ActionLink>
+        <ActionLink href={`/upload?subject=${encodeURIComponent(id)}`}>+ Add Material</ActionLink>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" className={tabStyle} aria-pressed={!showNotes} onClick={() => setShowNotes(false)}>Units &amp; Topics</button>

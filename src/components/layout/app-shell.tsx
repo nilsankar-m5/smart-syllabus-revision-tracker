@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Info, X, createLucideIcon } from "lucide-react";
-import { motion, useAnimate, useReducedMotion } from "motion/react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useAnimate, useReducedMotion, type Transition } from "motion/react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { moduleRoutes, navigation } from "./routes";
 
 const preferenceKey = "ssrt.sidebar.collapsed";
@@ -15,6 +15,45 @@ const labelVariants = {
   expanded: { opacity: 1 },
   collapsed: { opacity: 0 },
 };
+
+function useActivePath() {
+  const pathname = usePathname();
+  return pathname.startsWith("/subjects/") ? "/subjects" : pathname;
+}
+
+interface NavigationProps {
+  onNavigate: () => void;
+  transition: Transition;
+}
+
+function NavigationLinks({ activePath, onNavigate, transition }: NavigationProps & { activePath?: string }) {
+  return (
+    <nav aria-label="Main navigation">
+      {navigation.map(({ path, label, icon: Icon }) => (
+        <Link className="nav-item" href={path} key={path} aria-label={label} title={label}
+          aria-current={activePath === path ? "page" : undefined} onClick={onNavigate}>
+          <Icon aria-hidden="true" />
+          <motion.span className="sidebar-label" variants={labelVariants} transition={transition}>{label}</motion.span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function RouteLinks(props: NavigationProps) {
+  return <NavigationLinks {...props} activePath={useActivePath()} />;
+}
+
+function RouteTitle() {
+  const activePath = useActivePath();
+  return <span>{moduleRoutes.find(({ path }) => path === activePath)?.label ?? "Home"}</span>;
+}
+
+function RouteTransition({ play }: { play: () => void | (() => void) }) {
+  const pathname = usePathname();
+  useEffect(() => play(), [pathname, play]);
+  return null;
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [override, setOverride] = useState<boolean>();
@@ -27,16 +66,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
   const drawer = useRef<HTMLDialogElement>(null);
   const about = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
-  const activePath = pathname.startsWith("/subjects/") ? "/subjects" : pathname;
   const [content, animate] = useAnimate<HTMLElement>();
-  const title = moduleRoutes.find(({ path }) => path === activePath)?.label ?? "Home";
 
-  useEffect(() => {
+  const playRouteTransition = useCallback(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const transition = animate(content.current, { opacity: [0.9, 1] }, { duration: 0.18 });
     return () => { transition.complete(); };
-  }, [pathname, animate, content]);
+  }, [animate, content]);
 
   useEffect(() => {
     try {
@@ -65,6 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   function renderSidebar(mobile: boolean) {
     const toggleLabel = mobile ? "Close navigation" : collapsed ? "Expand sidebar" : "Collapse sidebar";
+    const navigationProps = { onNavigate: () => drawer.current?.close(), transition: sidebarTransition };
     return <>
       <div className="identity">
         <motion.div className="identity-logo" initial={false}
@@ -82,16 +119,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           {mobile ? <X /> : <Menu />}
         </motion.button>
       </div>
-      <nav aria-label="Main navigation">
-        {navigation.map(({ path, label, icon: Icon }) => (
-          <Link className="nav-item" href={path} key={path} aria-label={label} title={label}
-            aria-current={activePath === path ? "page" : undefined}
-            onClick={() => drawer.current?.close()}>
-            <Icon aria-hidden="true" />
-            <motion.span className="sidebar-label" variants={labelVariants} transition={sidebarTransition}>{label}</motion.span>
-          </Link>
-        ))}
-      </nav>
+      <Suspense fallback={<NavigationLinks {...navigationProps} />}>
+        <RouteLinks {...navigationProps} />
+      </Suspense>
       <div className="sidebar-footer">
         <button className="nav-item" type="button" aria-label="About" title="About"
           onClick={() => about.current?.showModal()}>
@@ -120,10 +150,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-haspopup="dialog" aria-controls="navigation-drawer" onClick={() => drawer.current?.showModal()}>
             <Menu />
           </button>
-          <span>{title}</span>
+          <Suspense fallback={null}><RouteTitle /></Suspense>
         </header>
         <main id="main-content" ref={content} tabIndex={-1} className="content">
           {children}
+          <Suspense fallback={null}><RouteTransition play={playRouteTransition} /></Suspense>
         </main>
       </div>
     </div>
