@@ -1,0 +1,1 @@
+{"name":"learning-engine-poc","version":"0.1.0","private":true,"type":"module","scripts":{"extract":"node src/extract.mjs","structure":"node src/structure.mjs","learning":"node src/learning-cli.mjs"},"engines":{"node":">=22.13.0"},"dependencies":{"pdfjs-dist":"6.5.438"}}
