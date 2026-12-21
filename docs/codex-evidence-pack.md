@@ -172,3 +172,8 @@ Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The P
 - Home entries alternate horizontally, use a 1,200 ms non-bouncing ease-out, and start 180 ms apart. The sequence accounts for whether Continue Learning is present.
 - About uses one 800 ms motion value for the panel's vertical movement and fade and for the existing backdrop color's opacity. The value reverses on close. Reduced motion applies the final appearance immediately.
 - All four focused Chrome checks passed, covering alternating offsets, staggering, stationary shell, intermediate computed backdrop opacity, keyboard focus restoration and reduced-motion reopening. TypeScript and focused ESLint passed. No production build was repeated.
+
+### Home card entrance precision
+
+- Upload Documents starts at minus half its own height. Browse My Subjects starts at minus half its own width, and Continue Learning starts at plus half its own width. All three animate from zero to full opacity with the existing 1,200 ms ease-out and 180 ms stagger. Home clips the moving cards within the content area with clearance for focus outlines.
+- Focused Chrome checks passed across the initial run and the targeted rerun. The Home test samples rendered frames before and during travel, checks the half-size distances and stagger, confirms the shell is stationary, and verifies 320 px horizontal overflow and reduced-motion behavior. The About checks passed without a change to its implementation.

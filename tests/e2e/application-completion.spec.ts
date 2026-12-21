@@ -111,22 +111,75 @@ test("moves only route content and reverses the About entrance before restoring 
   await expect(page.locator("[data-home-order='1']")).toHaveCSS("opacity", "1");
 });
 
-test("staggers alternating Home entries with a stationary shell", async ({ page }) => {
-  await page.goto("/user-guide");
+test("uses card-relative Home entrances and clips their movement inside the content area", async ({ page }) => {
+  await page.goto("/upload");
+  await page.getByLabel("Subject name").fill("Synthetic motion");
+  await page.getByLabel("Subject remarks").fill("Home entrance checks");
+  await page.getByLabel("PDF document").setInputFiles("tests/fixtures/sample-management-notes.pdf");
+  await page.getByRole("checkbox", { name: /I reviewed/ }).check();
+  await page.getByRole("button", { name: "Save to subject" }).click();
+  await page.getByText("Chapter 1: Introduction to Management", { exact: true }).click();
+  await page.getByRole("link", { name: "Study chapter" }).click();
+  await page.getByRole("region", { name: "Topic 1: Meaning of Management" }).waitFor();
+  await page.waitForFunction(() => new Promise<boolean>((resolve) => {
+    const request = indexedDB.open("smart-syllabus-revision-tracker");
+    request.onsuccess = () => {
+      const database = request.result;
+      const count = database.transaction("learning_logs").objectStore("learning_logs").count();
+      count.onsuccess = () => { database.close(); resolve(count.result > 0); };
+    };
+  }));
+
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
   const header = page.getByRole("banner");
   const sidebar = page.getByRole("complementary", { name: "Application sidebar" });
   const bounds = [await header.boundingBox(), await sidebar.boundingBox()];
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Home", exact: true }).click();
-  await page.waitForFunction(() => {
-    const first = document.querySelector("[data-home-order='0']");
-    const second = document.querySelector("[data-home-order='1']");
-    if (!first || !second) return false;
-    const x = (element: Element) => {
-      const transform = getComputedStyle(element).transform;
-      return transform === "none" ? 0 : new DOMMatrixReadOnly(transform).m41;
-    };
-    return x(first) < 0 && x(first) > -11 && x(second) > 0 && getComputedStyle(second).opacity === "0.78";
+  const frames = await page.evaluateHandle(() => {
+    const samples: { order: number; x: number; y: number; width: number; height: number; opacity: number }[][] = [];
+    const stop = performance.now() + 6000;
+    function sample() {
+      const cards = [...document.querySelectorAll<HTMLElement>("[data-home-order]")].map((card) => {
+        const { width, height } = card.getBoundingClientRect();
+        const style = getComputedStyle(card);
+        const matrix = new DOMMatrixReadOnly(style.transform === "none" ? undefined : style.transform);
+        return { order: Number(card.dataset.homeOrder), x: matrix.m41, y: matrix.m42, width, height, opacity: Number(style.opacity) };
+      });
+      if (cards.length) samples.push(cards);
+      if (performance.now() < stop) requestAnimationFrame(sample);
+    }
+    requestAnimationFrame(sample);
+    return samples;
   });
+  await nav.getByRole("link", { name: "Home", exact: true }).click();
   expect([await header.boundingBox(), await sidebar.boundingBox()]).toEqual(bounds);
+  await expect(page.locator(".home")).toHaveCSS("overflow", "clip");
   await expect(page.locator("[data-home-order='3']")).toHaveCSS("opacity", "1");
+  const samples = await frames.jsonValue();
+  await frames.dispose();
+  for (const order of [1, 2, 3]) {
+    const cardFrames = samples.flat().filter((card) => card.order === order);
+    const start = cardFrames.find((card) => card.opacity <= 0.002);
+    expect(start, `Card ${order} first sampled frames: ${JSON.stringify(cardFrames.slice(0, 3))}`).toBeDefined();
+    if (!start) throw new Error("Missing card entrance frame");
+    expect(Math.abs((order === 1 ? start.y : start.x)
+      - (order === 1 ? -start.height / 2 : (order === 2 ? -1 : 1) * start.width / 2))).toBeLessThan(1);
+  }
+  expect(samples.some((cards) => (cards.find(({ order }) => order === 1)?.opacity ?? 0) > 0.01
+    && (cards.find(({ order }) => order === 2)?.opacity ?? 1) <= 0.002
+    && (cards.find(({ order }) => order === 3)?.opacity ?? 1) <= 0.002)).toBe(true);
+
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.reload();
+  await page.waitForFunction(() => {
+    const item = document.querySelector("[data-home-order='3']");
+    return item && Number(getComputedStyle(item).opacity) > 0 && Number(getComputedStyle(item).opacity) < 1;
+  });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload();
+  for (const order of [1, 2, 3]) {
+    const entrance = page.locator(`[data-home-order="${order}"]`);
+    await expect(entrance).toHaveCSS("transform", "none");
+    await expect(entrance).toHaveCSS("opacity", "1");
+  }
 });

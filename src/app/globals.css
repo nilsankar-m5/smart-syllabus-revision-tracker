@@ -70,7 +70,11 @@ button { cursor: pointer; }
 }
 .workspace { overflow-x: clip; }
 .content { padding: clamp(1.5rem, 3vw, 2.25rem) var(--gutter) 2.5rem; }
-.home { @apply grid gap-6; }
+.home {
+  @apply grid gap-6;
+  overflow: clip;
+  overflow-clip-margin: 6px;
+}
 .welcome { @apply mb-3; }
 h1 { font-size: clamp(1.65rem, 2.5vw, 2rem); line-height: 1.2; font-weight: 700; }
 h2 { @apply text-[clamp(1.2rem,2vw,1.5rem)] leading-tight font-semibold; }
