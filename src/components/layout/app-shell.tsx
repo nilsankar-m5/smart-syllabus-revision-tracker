@@ -55,7 +55,7 @@ function RouteTransition({ play }: { play: () => void | (() => void) }) {
   return null;
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, version }: { children: ReactNode; version: string }) {
   const [override, setOverride] = useState<boolean>();
   const [saved, setSaved] = useState(false);
   const collapsed = override ?? saved;
@@ -132,8 +132,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <RouteLinks {...navigationProps} />
       </Suspense>
       <div className="sidebar-footer">
-        <button className="nav-item" type="button" aria-label="About" title="About"
-          onClick={() => about.current?.showModal()}>
+        <button className="nav-item" type="button" aria-label="About" title="About" aria-haspopup="dialog"
+          onClick={() => {
+            about.current?.showModal();
+            about.current?.querySelector("h2")?.focus();
+          }}>
           <Info aria-hidden="true" />
           <motion.span className="sidebar-label" variants={labelVariants} transition={sidebarTransition}>About</motion.span>
         </button>
@@ -170,12 +173,19 @@ export function AppShell({ children }: { children: ReactNode }) {
     <dialog id="navigation-drawer" className="drawer sidebar" ref={drawer} aria-label="Navigation">
       {renderSidebar(true)}
     </dialog>
-    <dialog ref={about} className="about-dialog" aria-labelledby="about-title">
-      <h2 id="about-title">Smart Syllabus &amp; Revision Tracker</h2>
-      <p>A local-first, privacy-focused study workspace.</p>
-      <p>Designed and developed by H Nilsankar Singha</p>
-      <a className="lab" href="https://nilsankar.vercel.app/">Nilsankar’s Lab</a>
-      <form method="dialog"><button className="action">Close</button></form>
+    <dialog ref={about} className="about-dialog project-about" aria-labelledby="about-title" aria-describedby="about-description">
+      <BookOpen aria-hidden="true" className="mx-auto mb-4 size-6 text-accent" />
+      <h2 id="about-title" tabIndex={-1}>Smart Syllabus &amp; Revision Tracker</h2>
+      <p className="text-center text-sm text-muted-copy">Version {version}</p>
+      <p id="about-description">Organize study materials, practise concepts and plan revisions at your own pace.</p>
+      <div className="mt-5 border-t border-line">
+        <p className="font-medium">Designed and Developed by H Nilsankar Singha</p>
+        <p className="lab text-xl">Nilsankar’s Lab</p>
+        <p className="text-muted-copy">Explore. Experiment. Discover.</p>
+        <a className="lab wrap-anywhere" href="https://nilsankar.vercel.app/">https://nilsankar.vercel.app/</a>
+      </div>
+      <p className="text-sm text-muted-copy">Local-first and privacy-focused. © 2026</p>
+      <form method="dialog" className="flex justify-end"><button className="action">Close</button></form>
     </dialog>
   </>;
 }

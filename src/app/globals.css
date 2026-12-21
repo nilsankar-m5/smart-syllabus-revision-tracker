@@ -102,9 +102,18 @@ dialog::backdrop { background: rgb(48 59 80 / 43%); }
 .about-dialog {
   @apply m-auto rounded-2xl border border-line bg-surface p-6 text-ink;
   width: min(28rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
 }
+.project-about { width: min(38.75rem, calc(100% - 2rem)); }
 .about-dialog p, .about-dialog form { @apply mt-4; }
 .about-dialog .lab { @apply mt-2 inline-block underline; }
+.project-about p.lab { @apply block no-underline; }
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: CanvasText; }
+}
 
 @media (max-width: 767px) {
   .app-shell { display: block; }
