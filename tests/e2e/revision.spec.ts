@@ -25,7 +25,8 @@ test("keeps flashcard recommendations separate from editable calendar sessions",
   await page.getByLabel("PDF document").setInputFiles("tests/fixtures/sample-management-notes.pdf");
   await page.getByRole("checkbox", { name: /I reviewed/ }).check();
   await page.getByRole("button", { name: "Save to subject" }).click();
-  await page.getByRole("link", { name: "Revision Planner", exact: true }).last().click();
+  await expect(page.getByRole("heading", { name: "Synthetic revision" })).toBeVisible();
+  await page.getByRole("main").getByRole("link", { name: "Revision Planner", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Your revision plans" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Export calendar (.ics)", exact: true })).toBeDisabled();
 

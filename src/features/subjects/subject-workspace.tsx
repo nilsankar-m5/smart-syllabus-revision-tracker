@@ -14,7 +14,7 @@ import {
 import { RecordDialog, type RecordAction } from "./record-dialog";
 
 const tabStyle = "inline-flex min-h-11 items-center rounded-lg bg-surface px-4 py-2 text-sm font-medium hover:bg-selected aria-pressed:bg-selected";
-const editStyle = "min-h-11 rounded-lg px-3 text-sm font-medium text-accent hover:bg-selected";
+const editStyle = "min-h-11 rounded-lg px-3 text-sm font-medium text-accent-text hover:bg-selected";
 
 export function SubjectWorkspace({ id }: { id: string }) {
   const router = useRouter();

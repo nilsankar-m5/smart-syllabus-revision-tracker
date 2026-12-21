@@ -65,7 +65,7 @@ export function DataManagement() {
               <h3 className="wrap-anywhere font-semibold">{subject.name}</h3>
               <p>{subject.documents} {subject.documents === 1 ? "document" : "documents"}</p>
             </div>
-            <button type="button" className="min-h-11 rounded-lg px-4 text-sm font-medium text-accent hover:bg-selected"
+            <button type="button" className="min-h-11 rounded-lg px-4 text-sm font-medium text-accent-text hover:bg-selected"
               onClick={() => setAction({
                 heading: "Delete subject", message: `Delete “${subject.name}” and all its related local data?`,
                 remove: () => deleteSubject(subject.id),

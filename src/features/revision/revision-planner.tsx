@@ -15,7 +15,7 @@ import { displayDate } from "@/lib/revision/dates";
 import type { ManualSession } from "@/types/revision";
 
 const field = "min-h-11 w-full min-w-0 rounded-xl border border-line bg-app px-3 text-sm";
-const textButton = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-accent hover:bg-selected";
+const textButton = "inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-accent-text hover:bg-selected";
 const maximumDate = "9999-12-30";
 
 function practiceHref(subject: string, chapter?: string, card?: string) {

@@ -112,7 +112,7 @@ export function PracticeDeck({ subjectId, chapterId, chapters, filters, embedded
   const current = entries[index];
   const canAdd = Boolean(chapterId || chapters.length);
   const navButton = "action justify-center disabled:cursor-not-allowed disabled:opacity-55";
-  const managementButton = "min-h-11 rounded-lg px-3 text-sm font-medium text-accent hover:bg-selected";
+  const managementButton = "min-h-11 rounded-lg px-3 text-sm font-medium text-accent-text hover:bg-selected";
 
   function move(to: number) {
     setPosition({ id: entries[to].item.id, index: to });

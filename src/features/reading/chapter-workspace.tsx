@@ -71,7 +71,7 @@ export function ChapterWorkspace({ subjectId, chapterId }: { subjectId: string; 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {!focus && (
-            <button type="button" className="min-h-11 rounded-lg px-3 text-sm font-medium text-accent hover:bg-selected"
+            <button type="button" className="min-h-11 rounded-lg px-3 text-sm font-medium text-accent-text hover:bg-selected"
               aria-expanded={showContents} aria-controls="chapter-contents" onClick={() => setHideContents(!hideContents)}>
               {hideContents ? "Show chapter contents" : "Hide chapter contents"}
             </button>
@@ -83,8 +83,8 @@ export function ChapterWorkspace({ subjectId, chapterId }: { subjectId: string; 
       </header>
 
       <div className={showContents ? "grid min-w-0 items-stretch gap-5 min-[1024px]:grid-cols-[minmax(12rem,28%)_minmax(0,1fr)]" : "grid min-w-0"}>
-        <aside id="chapter-contents" hidden={!showContents} className="min-w-0 rounded-2xl border border-line bg-surface p-5">
-          <h2>Chapter contents</h2>
+        <aside id="chapter-contents" aria-labelledby="chapter-contents-title" hidden={!showContents} className="min-w-0 rounded-2xl border border-line bg-surface p-5">
+          <h2 id="chapter-contents-title">Chapter contents</h2>
           <nav aria-label="Chapter contents" className="mt-4 grid gap-2">
             {entries.map((item) => (
               <Link key={item.id} href={chapterHref({ subjectId, chapterId, topicId: item.topicId })} scroll={false}

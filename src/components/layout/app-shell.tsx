@@ -148,9 +148,10 @@ export function AppShell({ children, version }: { children: ReactNode; version: 
   }
 
   return <>
-    <a className="skip-link" href="#main-content">Skip to content</a>
+    <a className="skip-link" href="#main-content" tabIndex={0}
+      onClick={() => content.current?.focus()}>Skip to content</a>
     <div className="app-shell">
-      <motion.aside className="sidebar desktop-sidebar" initial={false}
+      <motion.aside className="sidebar desktop-sidebar" aria-label="Application sidebar" initial={false}
         animate={collapsed ? "collapsed" : "expanded"}
         variants={{ expanded: { width: "17rem" }, collapsed: { width: "5rem" } }}
         transition={sidebarTransition}>

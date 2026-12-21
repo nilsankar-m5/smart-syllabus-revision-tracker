@@ -12,6 +12,13 @@
 
 # testing
 /coverage
+/playwright-report/
+/test-results/
+
+# Private study files and retired local PoC output
+*.[pP][dD][fF]
+!/tests/fixtures/sample-management-notes.pdf
+/.local-poc-evidence/
 
 # next.js
 /.next/

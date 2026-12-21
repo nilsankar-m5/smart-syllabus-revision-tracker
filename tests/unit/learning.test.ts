@@ -23,6 +23,7 @@ it("recognizes explicit definitions while declining narrative and incomplete sen
   expect(definitionPair("Irrigation means supplying water to crops by artificial methods.")?.term).toBe("Irrigation");
   expect(definitionPair("It is a device that measures distance.")).toBeNull();
   expect(definitionPair("Focal length refers to the distance from")).toBeNull();
+  expect(definitionPair("The following is an account of the experiment.")).toBeNull();
 });
 
 it("preserves numbered continuations and decimal text", () => {
@@ -73,6 +74,8 @@ it("deduplicates and excludes ambiguous, self-revealing and alias practice", () 
   const definition = "An opening through which light passes.";
   const practice = makePractice([
     { term: "Aperture", definition }, { term: "aperture", definition },
+    { term: "Filter", definition: "A component that removes some wavelengths." },
+    { term: "Filters", definition: "A layer that selectively transmits radiation." },
     { term: "Mirror", definition: "A mirror is a reflective surface." },
     { term: "Film", definition: "A sheet with a light-sensitive coating." },
     { term: "Plate", definition: "A sheet with a light-sensitive coating." },
@@ -81,6 +84,7 @@ it("deduplicates and excludes ambiguous, self-revealing and alias practice", () 
   expect(practice.flashcards.map(({ prompt }) => prompt)).toEqual(["Define Aperture.", "Define Image plane."]);
   expect(practice.fillInTheBlanks.map(({ answer }) => answer)).toEqual(["Aperture"]);
   expect(review.flatMap(({ flags }) => flags)).toContain("named_alias_in_definition");
+  expect(review.flatMap(({ flags }) => flags)).toContain("multiple_definition_wordings");
 });
 
 it("handles numbered headings and removes recurring margins without losing source pages", () => {

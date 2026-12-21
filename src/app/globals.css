@@ -5,6 +5,7 @@
   --color-sidebar: #dfe5ef;
   --color-surface: #f2f4f8;
   --color-accent: #596bb0;
+  --color-accent-text: #43548f;
   --color-ink: #303b50;
   --color-secondary: #738096;
   --color-line: #d3dae6;
@@ -54,7 +55,7 @@ button { cursor: pointer; }
 .nav-item[aria-current="page"] { @apply bg-selected font-semibold; }
 .sidebar-footer { @apply mt-auto grid gap-7 px-3 pt-10 pb-7; }
 .lab { @apply text-accent font-semibold; }
-.sidebar-footer .lab { @apply px-3 text-sm; }
+.sidebar-footer .lab { @apply px-3 text-sm text-accent-text; }
 .desktop-sidebar .identity { @apply relative shrink-0; }
 .desktop-sidebar .sidebar-toggle { @apply absolute left-[18px] top-[26px] ml-0; }
 .desktop-sidebar .sidebar-label { @apply shrink-0 whitespace-nowrap; }

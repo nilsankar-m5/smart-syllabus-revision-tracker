@@ -7,7 +7,7 @@ import { RecordDialog, type RecordAction } from "@/features/subjects/record-dial
 import { createNote, deleteNote, listNotes, noteLimit, updateNote } from "@/lib/db/reading";
 import type { ReadingTarget } from "@/types/reading";
 
-const noteAction = "min-h-11 rounded-lg px-3 text-sm font-medium text-accent hover:bg-selected";
+const noteAction = "min-h-11 rounded-lg px-3 text-sm font-medium text-accent-text hover:bg-selected";
 
 export function PersonalNotes({ target }: { target: ReadingTarget }) {
   const [action, setAction] = useState<RecordAction>();
