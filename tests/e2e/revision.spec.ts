@@ -96,3 +96,50 @@ test("keeps flashcard recommendations separate from editable calendar sessions",
   await expect(broad).toHaveCount(0);
   expect((await revisionRecords(page)).map(({ kind }) => kind).sort()).toEqual(["flashcard", "manual"]);
 });
+
+test("re-exports rescheduled calendar events with stable identity and exclusive leap-day bounds", async ({ page }) => {
+  await page.goto("/subjects");
+  await page.getByRole("button", { name: "Add Subject" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Subject name").fill("Synthetic, calendar; verification");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("heading", { name: "Synthetic, calendar; verification" })).toBeVisible();
+  await page.goto("/revision");
+  for (const date of ["2028-02-28", "2028-03-04"]) {
+    await page.getByLabel("Preferred date").fill(date);
+    await page.getByRole("button", { name: "Add session" }).click();
+    await expect(page.locator('time[datetime="' + date + '"]')).toBeVisible();
+  }
+
+  async function exportEvents() {
+    const downloading = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export calendar (.ics)", exact: true }).click();
+    const calendar = await readFile((await (await downloading).path())!, "utf8");
+    expect(calendar).toMatch(/^BEGIN:VCALENDAR\r\nVERSION:2\.0\r\nPRODID:/);
+    expect(calendar).toMatch(/END:VCALENDAR\r\n$/);
+    expect(calendar.split("\r\n").every((line) => Buffer.byteLength(line) <= 75 && !line.includes("\n"))).toBe(true);
+    return [...calendar.replace(/\r\n[ \t]/g, "").matchAll(/BEGIN:VEVENT\r\n([\s\S]*?)END:VEVENT\r\n/g)]
+      .map(([, content]) => Object.fromEntries(content.trimEnd().split("\r\n").map((line) => {
+        const colon = line.indexOf(":");
+        return [line.slice(0, colon), line.slice(colon + 1)];
+      })));
+  }
+
+  const before = await exportEvents();
+  const row = page.locator("article").filter({ has: page.locator('time[datetime="2028-02-28"]') });
+  await row.getByRole("button", { name: "Reschedule" }).click();
+  await row.getByLabel("New date").fill("2028-02-29");
+  await row.getByRole("button", { name: "Save date" }).click();
+  await expect(page.locator('time[datetime="2028-02-29"]')).toBeVisible();
+  const after = await exportEvents();
+  expect(before).toHaveLength(2);
+  expect(after).toHaveLength(2);
+  expect(new Set(after.map(({ UID }) => UID)).size).toBe(2);
+  expect(after[0]).toMatchObject({
+    UID: before[0].UID, SEQUENCE: "1", "DTSTART;VALUE=DATE": "20280229", "DTEND;VALUE=DATE": "20280301",
+    SUMMARY: "Revision: Synthetic\\, calendar\\; verification",
+  });
+  expect(before[0].SEQUENCE).toBe("0");
+  expect(after[0].DTSTAMP).toMatch(/^\d{8}T\d{6}Z$/);
+  expect(after[1]).toEqual(before[1]);
+});

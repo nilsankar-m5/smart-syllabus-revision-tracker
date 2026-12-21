@@ -1,5 +1,5 @@
-import { ModulePlaceholder } from "@/components/ui/module-placeholder";
+import { LearningAnalytics } from "@/features/analytics/learning-analytics";
 
 export default function Page() {
-  return <ModulePlaceholder title="Learning Analytics" />;
+  return <LearningAnalytics />;
 }

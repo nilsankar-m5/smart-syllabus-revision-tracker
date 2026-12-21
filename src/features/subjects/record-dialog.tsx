@@ -13,25 +13,27 @@ export type RecordAction =
       maxLength?: number;
       save: (value: string, remarks: string) => Promise<unknown>;
     }
-  | { heading: string; message: string; remove: () => Promise<unknown> };
+  | { heading: string; message: string; confirmation?: "DELETE"; remove: (confirmation: string) => Promise<unknown> };
 
 export function RecordDialog({ action, onClose }: { action: RecordAction; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const fieldId = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [confirmation, setConfirmation] = useState("");
   const deleting = "remove" in action;
+  const ready = !deleting || !action.confirmation || confirmation === action.confirmation;
 
   useEffect(() => { dialog.current?.showModal(); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || !ready) return;
     setBusy(true);
     setError("");
     const data = new FormData(event.currentTarget);
     try {
-      if ("remove" in action) await action.remove();
+      if ("remove" in action) await action.remove(confirmation);
       else await action.save(String(data.get("title") ?? ""), String(data.get("remarks") ?? ""));
       dialog.current?.close();
     } catch (cause) {
@@ -46,7 +48,15 @@ export function RecordDialog({ action, onClose }: { action: RecordAction; onClos
       <h2 id="record-dialog-heading">{action.heading}</h2>
       <form className="grid gap-4" onSubmit={submit} aria-busy={busy}>
         {deleting ? (
-          <p>{action.message}</p>
+          <>
+            <p>{action.message}</p>
+            {action.confirmation && <label className="grid gap-2 text-sm font-semibold">
+              Type DELETE to confirm
+              <input value={confirmation} onChange={(event) => setConfirmation(event.currentTarget.value)}
+                autoComplete="off" spellCheck={false} required
+                className="rounded-lg border border-line bg-app px-3 py-2 font-normal" />
+            </label>}
+          </>
         ) : (
           <>
             <div className="grid gap-2 text-sm font-semibold">
@@ -74,7 +84,7 @@ export function RecordDialog({ action, onClose }: { action: RecordAction; onClos
             onClick={() => dialog.current?.close()}>
             Cancel
           </button>
-          <button type="submit" className="action disabled:opacity-60" disabled={busy}>
+          <button type="submit" className="action disabled:opacity-60" disabled={busy || !ready}>
             {busy ? "Saving…" : deleting ? "Delete" : "Save"}
           </button>
         </div>

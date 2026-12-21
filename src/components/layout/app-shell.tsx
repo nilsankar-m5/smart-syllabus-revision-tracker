@@ -6,8 +6,8 @@ import { BookOpen, Info, X, createLucideIcon } from "lucide-react";
 import { motion, useAnimate, useReducedMotion, type Transition } from "motion/react";
 import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { moduleRoutes, navigation } from "./routes";
+import { sidebarPreferenceKey } from "@/lib/sidebar-preference";
 
-const preferenceKey = "ssrt.sidebar.collapsed";
 const Menu = createLucideIcon("StudyMenu", [
   ["path", { d: "M3 6h18 M3 12h13 M3 18h8", key: "strokes" }],
 ]);
@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(preferenceKey) === "true") {
+      if (localStorage.getItem(sidebarPreferenceKey) === "true") {
         queueMicrotask(() => setSaved(true));
       }
     } catch {
@@ -87,13 +87,22 @@ export function AppShell({ children }: { children: ReactNode }) {
       if (desktop.matches) drawer.current?.close();
     };
     desktop.addEventListener("change", closeDrawer);
-    return () => desktop.removeEventListener("change", closeDrawer);
+    const resetSidebar = (event: StorageEvent) => {
+      if (event.key !== sidebarPreferenceKey || event.newValue !== null) return;
+      setSaved(false);
+      setOverride(undefined);
+    };
+    window.addEventListener("storage", resetSidebar);
+    return () => {
+      desktop.removeEventListener("change", closeDrawer);
+      window.removeEventListener("storage", resetSidebar);
+    };
   }, []);
 
   function toggleSidebar() {
     setOverride(!collapsed);
     try {
-      localStorage.setItem(preferenceKey, String(!collapsed));
+      localStorage.setItem(sidebarPreferenceKey, String(!collapsed));
     } catch {
       // The toggle still works for the current visit.
     }
