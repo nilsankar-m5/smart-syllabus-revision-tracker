@@ -1,17 +1,17 @@
 # Codex Evidence Pack
 
-## Lifecycle evidence through M11A
+## Lifecycle evidence through M11B
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
 | Understand | Complete | The [approved requirements](../AGENTS.md) define the study problem, local storage and privacy boundaries, and a supportive workflow. |
 | Plan | Complete | The Engineer approved the milestone scope and the 15 Figma references inventoried below. The [architecture](architecture.md) and [database schema](database-schema.md) capture the implemented decisions. |
 | Build | Complete locally | M2–M9 built the responsive workspace, IndexedDB repositories, browser PDF pipeline, reading, practice, revision, analytics, data controls, and guide. Each milestone records its implementation and observed results below. |
-| Test | Complete locally for the audited scope | M10 verified 16 Vitest tests, 13 Playwright scenarios across Chromium, Firefox and WebKit, the production build, and targeted accessibility checks. Known coverage limits are in the [release checklist](release-checklist.md). |
+| Test | Focused production verification complete | M10 contains the local regression baseline. M11B records seven passing Playwright scenarios on the live Vercel URL, plus desktop and mobile navigation and network observations. |
 | Review | Complete locally for the audited scope | M10 records cleanup, the tracked-history audit, browser-specific fixes, contrast improvements and the final axe-core scan. |
 | Document | Complete locally | The [README](../README.md), in-app guide, architecture and algorithm notes, physical schema, limitations and release checklist reflect the current application. |
-| Ship | Prepared locally | [Vercel configuration](../vercel.json) and the [release checklist](release-checklist.md) are ready for review. Publication, hosted preview and production remain pending. |
-| Automate | Configured locally | The [GitHub Actions workflow](../.github/workflows/quality.yml) defines quality, unit, production build and browser checks. Hosted execution remains pending. |
+| Ship | Public repository and production URL verified | The [public GitHub repository](https://github.com/nilsankar-m5/smart-syllabus-revision-tracker) and [Vercel production site](https://smart-study-nine-delta.vercel.app/) were verified in M11B. Competition submission is pending Engineer approval. |
+| Automate | Hosted workflow passed | [Quality checks run #1](https://github.com/nilsankar-m5/smart-syllabus-revision-tracker/actions/runs/51063958601) completed successfully for `52630e2` on `main`. |
 
 ## M1 · Project Foundation
 
@@ -179,3 +179,16 @@ Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The P
 - Focused Chrome checks passed across the initial run and the targeted rerun. The Home test samples rendered frames before and during travel, checks the half-size distances and stagger, confirms the shell is stationary, and verifies 320 px horizontal overflow and reduced-motion behavior. The About checks passed without a change to its implementation.
 
 Upload Documents was subsequently switched to enter from half its own width on the right. The focused Chrome Home scenario passed with the revised horizontal start, unchanged stagger, and mobile clipping and reduced-motion checks.
+
+## M11B · Production Deployment Verification
+
+Verified on 22 December 2026 using Playwright with Chrome 159.0.8154.113. The run used fresh browser contexts on the live URL and the repository's two-page synthetic fixture, `tests/fixtures/sample-management-notes.pdf`. The Reset All scenario ran in its own context with synthetic records. The checks used the deployed build without a local rebuild.
+
+- **Publication and CI.** Confirmed the repository is public and verified that Quality checks run #1 succeeded for `52630e2` on `main`. The hosted job reported success for ESLint, route types and TypeScript, Vitest, the production build, and Playwright on Chromium, Firefox and WebKit. Public GitHub deployment records did not expose a commit-to-Vercel deployment link. [Public repository](https://github.com/nilsankar-m5/smart-syllabus-revision-tracker) · [Hosted workflow](https://github.com/nilsankar-m5/smart-syllabus-revision-tracker/actions/runs/51063958601)
+- **Production access and layout.** Vercel returned HTTP 200 without authentication for Home, My Subjects, Upload Documents, Practice Studio, Revision Planner, Learning Analytics, Data Management and User Guide. Verified sidebar links, collapse and preference restoration at 1440 × 900, plus drawer links, dismissal and no horizontal overflow on the tested routes in Pixel 7 emulation. The About scenario also checked keyboard focus restoration and all eight routes at 320 CSS pixels.
+- **Import and reading.** Verified two-page extraction, mandatory review, edited content, new subject creation, reload persistence, source references, and storage of document metadata. The import test also exercised rollback and retry after a simulated IndexedDB write failure. Opened the subject and chapter routes and verified topic navigation, focus mode, personal notes and reading position after reload.
+- **Practice and revision.** Verified flashcard reveal, fill-in-the-blank checking and local activity history. Created, started and rescheduled manual sessions. A Hard rating produced the expected first SM-2 interval of one day, with ease 2.36. Verified the recommendation reopened the correct flashcard. Downloaded and inspected the `.ics` file for both manual sessions.
+- **Analytics and data.** Confirmed subject and chapter exploration and counts based on recorded actions. Verified the storage overview, subject deletion and exact typed `DELETE` confirmation. Reset cleared application records while preserving unrelated test storage.
+- **Worker and browser diagnostics.** Both desktop and mobile emitted a same-origin PDF.js worker event and extracted two pages without any cross-origin requests in the probe. A direct request to the worker asset returned HTTP 200 with a JavaScript content type. Recorded the PDF.js TrueType warning `TT: undefined function: 21`, cancelled Next.js prefetch/icon requests during navigation, and one unattributed mobile console 404 that did not recur on the diagnostic rerun. The declared SVG icon returned 200 and a direct request to the conventional `/favicon.ico` path returned 404. No uncaught page exceptions or workflow-blocking network failures were observed. Playwright also printed a Node color-environment notice.
+- **Node.js override.** `package.json` sets `engines.node` to `24.x`, which takes precedence over the Vercel Project Settings selection. The dashboard selection and exact build/runtime versions are outside the evidence available from the public response. Configuration was reviewed without changes. [Vercel Node.js version precedence](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions#version-overrides-in-packagejson)
+- **Readiness.** All seven selected live Chromium scenarios passed. The verified workflows are ready for competition submission review. Live Firefox, WebKit and physical mobile devices, external calendar import, preview deployment, and the exact production deployment commit remain unverified. Competition submission is pending Engineer approval.
