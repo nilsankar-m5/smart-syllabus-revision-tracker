@@ -86,17 +86,22 @@ test("shows approved About content and restores focus on desktop and mobile", as
 
 test("moves only route content and reverses the About entrance before restoring focus", async ({ page }) => {
   await page.goto("/");
+  // Home's client-side entrance confirms hydration before we exercise a client-side route change.
+  await expect(page.locator("[data-home-order='1']")).toHaveCSS("opacity", "1");
   const sidebar = page.getByRole("complementary", { name: "Application sidebar" });
   const header = page.getByRole("banner");
   const sidePosition = await sidebar.boundingBox();
   const headerPosition = await header.boundingBox();
-  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "User Guide" }).click();
-  await page.waitForFunction(() => {
-    const main = document.querySelector("main");
-    if (!main?.querySelector("h1")?.textContent?.includes("User Guide")) return false;
-    const style = getComputedStyle(main);
-    return style.transform !== "none" && new DOMMatrixReadOnly(style.transform).m41 < 0 && Number(style.opacity) < 1;
-  });
+  const guide = page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "User Guide" });
+  await Promise.all([
+    page.waitForFunction(() => {
+      const main = document.querySelector("main");
+      if (!main?.querySelector("h1")?.textContent?.includes("User Guide")) return false;
+      const style = getComputedStyle(main);
+      return style.transform !== "none" && new DOMMatrixReadOnly(style.transform).m41 < 0 && Number(style.opacity) < 1;
+    }),
+    guide.click(),
+  ]);
   expect(await sidebar.boundingBox()).toEqual(sidePosition);
   expect(await header.boundingBox()).toEqual(headerPosition);
 

@@ -4,7 +4,7 @@ A local-first study workspace by H Nilsankar Singha of Nilsankar’s Lab, develo
 
 [GitHub repository](https://github.com/nilsankar-m5/smart-syllabus-revision-tracker) · [Production site](https://smart-study-nine-delta.vercel.app/)
 
-The production site was verified during M11B. M12 has been verified locally and is pending publication.
+M12 is live on the production site. The [production audit](docs/codex-evidence-pack.md#final-production-and-competition-submission-audit) records the verified live results and the hosted browser-test failure.
 
 ## Set up locally
 
