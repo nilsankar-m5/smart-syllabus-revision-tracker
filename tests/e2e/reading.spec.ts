@@ -23,7 +23,7 @@ test("reads a reviewed PDF, navigates topics, restores position and keeps person
   await page.getByRole("link", { name: "Open Upload Documents" }).click();
   await page.getByLabel("Subject name").fill("Synthetic reading");
   await page.getByLabel("Subject remarks").fill("Reading workspace verification");
-  await page.getByLabel("PDF document").setInputFiles("tests/fixtures/sample-management-notes.pdf");
+  await page.getByLabel("PDF document").setInputFiles("public/samples/sample-management-notes.pdf");
   await page.getByText("Chapter 1: Introduction to Management", { exact: false }).first().click();
   await page.getByText(topicTitle, { exact: false }).first().click();
   const topicText = page.getByLabel("Topic 1.1 text");

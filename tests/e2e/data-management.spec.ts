@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const stores = ["subjects", "chapters", "topics", "documents", "practice_items", "notes", "learning_logs", "revision_schedules"];
+const stores = ["subjects", "chapters", "topics", "documents", "practice_items", "notes", "learning_logs", "revision_schedules", "settings"];
 
 async function seed(page: Page) {
   await page.goto("/data-management");
@@ -95,10 +95,45 @@ test("shows subject and chapter exploration and actual activity counts", async (
 
 test("cascades only the selected subject and resets the app atomically after exact confirmation", async ({ page }) => {
   await seed(page);
+  const personal = await readData(page);
+  await page.goto("/");
+  await expect(page.locator("[data-home-order='1']")).toHaveCSS("opacity", "1");
+  await page.getByRole("button", { name: "Try Sample" }).click();
+  await expect(page).toHaveURL("/subjects");
+  await expect(page.getByRole("heading", { name: "Management · Sample" })).toBeVisible();
+  const pristine = await readData(page);
+  for (const [table, rows] of Object.entries(personal)) expect(pristine[table]).toEqual(expect.arrayContaining(rows));
+  const sampleId = "sample-management-notes";
+  const sampleChapters = pristine.chapters.filter(({ subjectId }) => subjectId === sampleId);
+  const sampleTopics = pristine.topics.filter(({ chapterId }) => sampleChapters.some(({ id }) => id === chapterId));
+  const sampleCard = pristine.practice_items.find(({ subjectId, kind }) => subjectId === sampleId && kind === "flashcard")!;
+  await page.evaluate(({ card, chapter, topic }) => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open("smart-syllabus-revision-tracker");
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction(["chapters", "topics", "practice_items", "notes", "learning_logs", "revision_schedules"], "readwrite");
+      tx.objectStore("chapters").put({ ...chapter, title: "Edited sample chapter" });
+      tx.objectStore("topics").put({ ...topic, text: "Edited sample topic" });
+      tx.objectStore("practice_items").put({ ...card, prompt: "Edited sample flashcard" });
+      const target = { subjectId: card.subjectId, chapterId: card.chapterId, topicId: card.topicId };
+      const time = Date.UTC(2028, 0, 1);
+      tx.objectStore("notes").add({ id: "sample-note", ...target, body: "Sample learning note", createdAt: time, updatedAt: time });
+      tx.objectStore("learning_logs").add({ id: "sample-reading", ...target, kind: "reading", firstViewedAt: time, lastViewedAt: time, progress: 0.6 });
+      tx.objectStore("learning_logs").add({ id: "sample-practice", ...target, kind: "practice", itemKind: "flashcard", action: "reveal", practiceItemId: card.id, occurredAt: time });
+      tx.objectStore("revision_schedules").add({ id: "sample-plan", ...target, kind: "manual", date: "2028-01-05", createdAt: time, updatedAt: time, sequence: 0 });
+      tx.objectStore("revision_schedules").add({ id: "flashcard:" + card.id, ...target, kind: "flashcard", practiceItemId: card.id,
+        date: "2028-01-02", reviewedOn: "2028-01-01", repetitions: 1, ease: 2.5, intervalDays: 1, quality: 4 });
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    };
+  }), { card: sampleCard, chapter: sampleChapters[0], topic: sampleTopics[0] });
+  await page.goto("/data-management");
+  await expect(page.getByText("Resetting clears personal materials, the sample and all learning progress.", { exact: false })).toBeVisible();
   const original = await readData(page);
   const totalBytes = Object.values(original).flat().reduce((sum, record) => sum + Buffer.byteLength(JSON.stringify(record)), 0);
   expect(totalBytes).toBeGreaterThan(0);
-  await expect(page.getByText("Documents", { exact: true }).locator("..").locator("dd")).toHaveText("2");
+  await expect(page.getByText("Documents", { exact: true }).locator("..").locator("dd")).toHaveText("3");
   await expect(page.getByText("Estimated data size").locator("..").locator("dd")).not.toHaveText("0 B");
 
   const alpha = page.locator("article").filter({ has: page.getByRole("heading", { name: "Synthetic Alpha" }) });
@@ -113,7 +148,7 @@ test("cascades only the selected subject and resets the app atomically after exa
   for (const table of stores) {
     expect(remaining[table]).toEqual(original[table].filter((record) => !JSON.stringify(record).includes("alpha")));
   }
-  await expect(page.getByText("Documents", { exact: true }).locator("..").locator("dd")).toHaveText("1");
+  await expect(page.getByText("Documents", { exact: true }).locator("..").locator("dd")).toHaveText("2");
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
@@ -143,6 +178,7 @@ test("cascades only the selected subject and resets the app atomically after exa
   await expect(dialog.getByRole("alert")).toBeVisible();
   expect(await readData(page)).toEqual(remaining);
   await submit.click();
+  await expect(dialog).toHaveCount(0);
   await expect(page.getByText("No subjects are stored in this browser.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Collapse sidebar" })).toBeVisible();
   for (const rows of Object.values(await readData(page))) expect(rows).toHaveLength(0);
@@ -161,5 +197,18 @@ test("cascades only the selected subject and resets the app atomically after exa
     };
   }))).toBe("keep");
   await page.goto("/");
+  await expect(page.locator("[data-home-order='1']")).toHaveCSS("opacity", "1");
   await expect(page.getByRole("heading", { name: "Continue Learning" })).toHaveCount(0);
+  expect((await readData(page)).subjects).toHaveLength(0);
+  await page.getByRole("button", { name: "Try Sample" }).click();
+  await expect(page.getByRole("heading", { name: "Management · Sample" })).toBeVisible();
+  const fresh = await readData(page);
+  expect(fresh.subjects).toEqual([expect.objectContaining({ id: sampleId, name: "Management · Sample" })]);
+  expect(fresh.documents).toEqual([expect.objectContaining({ subjectId: sampleId, fileName: "sample-management-notes.pdf" })]);
+  const learningContent = (rows: Record<string, unknown>[]) => rows.map(({ title, text, kind, prompt, answer }) =>
+    JSON.stringify({ title, text, kind, prompt, answer })).sort();
+  expect(learningContent(fresh.chapters)).toEqual(learningContent(sampleChapters));
+  expect(learningContent(fresh.topics)).toEqual(learningContent(sampleTopics));
+  expect(learningContent(fresh.practice_items)).toEqual(learningContent(pristine.practice_items.filter(({ subjectId }) => subjectId === sampleId)));
+  for (const table of ["notes", "learning_logs", "revision_schedules"]) expect(fresh[table]).toHaveLength(0);
 });

@@ -1,6 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { version } from "../../package.json";
 
+test("includes Home content in the static shell before client JavaScript runs", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.goto("/");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("heading", { name: "Welcome to your study space" })).toBeVisible();
+    await expect(main.getByRole("link", { name: "Open Upload Documents" })).toBeAttached();
+    await expect(main.getByRole("button", { name: "Try Sample" })).toBeAttached();
+  } finally {
+    await context.close();
+  }
+});
+
 test("opens all guide sections by keyboard and follows its shortcuts", async ({ page }) => {
   await page.goto("/user-guide");
   await page.keyboard.press("Tab");
@@ -30,14 +44,23 @@ test("shows approved About content and restores focus on desktop and mobile", as
   const about = page.getByRole("dialog", { name: title });
   const button = page.getByRole("button", { name: "About", exact: true });
 
+  await expect(button.locator("svg.lucide-info circle")).toHaveCount(1);
   await button.press("Enter");
   await expect(about.getByRole("heading")).toBeFocused();
-  await expect(about.getByText(`Version ${version}`)).toBeVisible();
-  await expect(about.getByText("Designed and Developed by H Nilsankar Singha")).toBeVisible();
+  await expect(about.getByRole("heading")).toHaveCSS("text-align", "center");
+  await expect(about.getByText(`Version ${version}`)).toHaveCSS("text-align", "center");
+  await expect(about.locator("#about-description")).toHaveCSS("text-align", "center");
+  await expect(about.getByText("Designed and Developed by H Nilsankar Singha")).toHaveCSS("text-align", "left");
+  const modalBounds = (await about.boundingBox())!;
+  const bookBounds = (await about.locator("svg.lucide-book-open").boundingBox())!;
+  expect(bookBounds.x + bookBounds.width / 2).toBeCloseTo(modalBounds.x + modalBounds.width / 2, 0);
   await expect(about.getByText("Nilsankar’s Lab")).toBeVisible();
   await expect(about.getByText("Explore. Experiment. Discover.")).toBeVisible();
   await expect(about.getByText("Local-first and privacy-focused. © 2026")).toBeVisible();
-  await expect(about.getByRole("link")).toHaveAttribute("href", "https://nilsankar.vercel.app/");
+  const website = about.getByRole("link");
+  await expect(website).toHaveAttribute("href", "https://nilsankar.vercel.app/");
+  await expect(website).toHaveAttribute("target", "_blank");
+  await expect(website).toHaveAttribute("rel", "noopener noreferrer");
   await page.keyboard.press("Escape");
   await expect(button).toBeFocused();
 
@@ -46,6 +69,7 @@ test("shows approved About content and restores focus on desktop and mobile", as
   await opener.press("Enter");
   const drawer = page.getByRole("dialog", { name: "Navigation" });
   const mobileAbout = drawer.getByRole("button", { name: "About" });
+  await expect(mobileAbout.locator("svg.lucide-info circle")).toHaveCount(1);
   await mobileAbout.press("Enter");
   await expect(about).toBeVisible();
   expect(await about.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(360);
@@ -112,10 +136,11 @@ test("moves only route content and reverses the About entrance before restoring 
 });
 
 test("uses card-relative Home entrances and clips their movement inside the content area", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/upload");
   await page.getByLabel("Subject name").fill("Synthetic motion");
   await page.getByLabel("Subject remarks").fill("Home entrance checks");
-  await page.getByLabel("PDF document").setInputFiles("tests/fixtures/sample-management-notes.pdf");
+  await page.getByLabel("PDF document").setInputFiles("public/samples/sample-management-notes.pdf");
   await page.getByRole("checkbox", { name: /I reviewed/ }).check();
   await page.getByRole("button", { name: "Save to subject" }).click();
   await page.getByText("Chapter 1: Introduction to Management", { exact: true }).click();
@@ -153,7 +178,14 @@ test("uses card-relative Home entrances and clips their movement inside the cont
   await nav.getByRole("link", { name: "Home", exact: true }).click();
   expect([await header.boundingBox(), await sidebar.boundingBox()]).toEqual(bounds);
   await expect(page.locator(".home")).toHaveCSS("overflow", "clip");
-  await expect(page.locator("[data-home-order='3']")).toHaveCSS("opacity", "1");
+  const browseSlot = page.locator("[data-home-order='2']").locator("..");
+  await expect(browseSlot).toHaveCSS("overflow", "clip");
+  await expect(browseSlot).toHaveCSS("overflow-clip-margin", "6px");
+  const continueLearning = page.locator("[data-home-order='3']");
+  await expect(continueLearning).toHaveCSS("opacity", "1");
+  const browseBounds = (await browseSlot.boundingBox())!;
+  const continueBounds = (await continueLearning.boundingBox())!;
+  expect(browseBounds.x + browseBounds.width + 6).toBeLessThan(continueBounds.x);
   const samples = await frames.jsonValue();
   await frames.dispose();
   for (const order of [1, 2, 3]) {
@@ -161,7 +193,7 @@ test("uses card-relative Home entrances and clips their movement inside the cont
     const start = cardFrames.find((card) => card.opacity <= 0.002);
     expect(start, `Card ${order} first sampled frames: ${JSON.stringify(cardFrames.slice(0, 3))}`).toBeDefined();
     if (!start) throw new Error("Missing card entrance frame");
-    expect(Math.abs(start.x - (order === 2 ? -1 : 1) * start.width / 2)).toBeLessThan(1);
+    expect(Math.abs(start.x - (order === 1 ? -1 : 1) * start.width / 2)).toBeLessThan(1);
     expect(Math.abs(start.y)).toBeLessThan(1);
   }
   expect(samples.some((cards) => (cards.find(({ order }) => order === 1)?.opacity ?? 0) > 0.01

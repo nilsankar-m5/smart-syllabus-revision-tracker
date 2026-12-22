@@ -22,7 +22,7 @@ test("keeps flashcard recommendations separate from editable calendar sessions",
   await page.goto("/upload");
   await page.getByLabel("Subject name").fill("Synthetic revision");
   await page.getByLabel("Subject remarks").fill("Revision scenario");
-  await page.getByLabel("PDF document").setInputFiles("tests/fixtures/sample-management-notes.pdf");
+  await page.getByLabel("PDF document").setInputFiles("public/samples/sample-management-notes.pdf");
   await page.getByRole("checkbox", { name: /I reviewed/ }).check();
   await page.getByRole("button", { name: "Save to subject" }).click();
   await expect(page.getByRole("heading", { name: "Synthetic revision" })).toBeVisible();

@@ -5,6 +5,10 @@ import type { PersonalNote, ReadingActivity } from "../../types/reading";
 import type { PracticeActivity } from "../../types/practice";
 import type { FlashcardSchedule, ManualSession } from "../../types/revision";
 
+interface StudySetting {
+  id: "built-in-sample-initialized";
+}
+
 class SyllabusDatabase extends Dexie {
   subjects!: EntityTable<Subject, "id">;
   chapters!: EntityTable<Chapter, "id">;
@@ -14,6 +18,7 @@ class SyllabusDatabase extends Dexie {
   notes!: EntityTable<PersonalNote, "id">;
   learning_logs!: EntityTable<ReadingActivity | PracticeActivity, "id">;
   revision_schedules!: Table<ManualSession | FlashcardSchedule, string>;
+  settings!: EntityTable<StudySetting, "id">;
 
   constructor() {
     super("smart-syllabus-revision-tracker");
@@ -36,6 +41,7 @@ class SyllabusDatabase extends Dexie {
     this.version(5).stores({
       revision_schedules: "id, subjectId, chapterId, topicId, date",
     });
+    this.version(6).stores({ settings: "id" });
   }
 }
 

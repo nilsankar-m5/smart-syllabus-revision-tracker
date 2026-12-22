@@ -17,7 +17,7 @@
 
 # Private study files and retired local PoC output
 *.[pP][dD][fF]
-!/tests/fixtures/sample-management-notes.pdf
+!/public/samples/sample-management-notes.pdf
 /.local-poc-evidence/
 
 # next.js

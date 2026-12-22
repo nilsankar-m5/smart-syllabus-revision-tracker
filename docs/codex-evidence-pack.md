@@ -1,13 +1,13 @@
 # Codex Evidence Pack
 
-## Lifecycle evidence through M11B
+## Lifecycle evidence through M12
 
 | Stage | Status | Evidence |
 | --- | --- | --- |
 | Understand | Complete | The [approved requirements](../AGENTS.md) define the study problem, local storage and privacy boundaries, and a supportive workflow. |
 | Plan | Complete | The Engineer approved the milestone scope and the 15 Figma references inventoried below. The [architecture](architecture.md) and [database schema](database-schema.md) capture the implemented decisions. |
 | Build | Complete locally | M2–M9 built the responsive workspace, IndexedDB repositories, browser PDF pipeline, reading, practice, revision, analytics, data controls, and guide. Each milestone records its implementation and observed results below. |
-| Test | Focused production verification complete | M10 contains the local regression baseline. M11B records seven passing Playwright scenarios on the live Vercel URL, plus desktop and mobile navigation and network observations. |
+| Test | Hosted M11B and local M12 checks | M10 contains the local regression baseline. M11B records seven passing Playwright scenarios on Vercel. M12 records focused checks for on-demand sample insertion, manual upload, reset, and the Home static shell. |
 | Review | Complete locally for the audited scope | M10 records cleanup, the tracked-history audit, browser-specific fixes, contrast improvements and the final axe-core scan. |
 | Document | Complete locally | The [README](../README.md), in-app guide, architecture and algorithm notes, physical schema, limitations and release checklist reflect the current application. |
 | Ship | Public repository and production URL verified | The [public GitHub repository](https://github.com/nilsankar-m5/smart-syllabus-revision-tracker) and [Vercel production site](https://smart-study-nine-delta.vercel.app/) were verified in M11B. Competition submission is pending Engineer approval. |
@@ -159,7 +159,7 @@ Production modules will live under `src/lib/pdf/` and `src/lib/learning/`. The P
 - Finalized local setup and usage instructions, architecture and algorithms, repository guidance, limitations, and a release checklist. The lifecycle table distinguishes completed local work from pending hosted verification.
 - Added a GitHub Actions workflow for ESLint, route generation, TypeScript, Vitest, one production build and browser tests on the three verified Playwright engines. Prepared Vercel configuration for the Next.js preset and standardized the Node major at 24.x.
 - Locally parsed the workflow YAML and deployment JSON, confirmed manifest and lockfile parity, resolved documentation links, and ran an offline npm install dry run, TypeScript and focused ESLint. Ran one Chromium smoke scenario using Playwright's new production-server mode and the existing M10 build. The smoke passed with Node's existing color-environment notice. Reused the M10 full verification and did not rerun its production build or complete suites.
-- GitHub Actions has not run on a hosted runner. Remote publication, Vercel preview and production, release publication, and competition submission remain pending Engineer approval.
+- At the end of M11A, hosted CI, publication, deployment and competition submission were still pending.
 
 ### Final UI animation refinement
 
@@ -192,3 +192,24 @@ Verified on 22 December 2026 using Playwright with Chrome 159.0.8154.113. The ru
 - **Worker and browser diagnostics.** Both desktop and mobile emitted a same-origin PDF.js worker event and extracted two pages without any cross-origin requests in the probe. A direct request to the worker asset returned HTTP 200 with a JavaScript content type. Recorded the PDF.js TrueType warning `TT: undefined function: 21`, cancelled Next.js prefetch/icon requests during navigation, and one unattributed mobile console 404 that did not recur on the diagnostic rerun. The declared SVG icon returned 200 and a direct request to the conventional `/favicon.ico` path returned 404. No uncaught page exceptions or workflow-blocking network failures were observed. Playwright also printed a Node color-environment notice.
 - **Node.js override.** `package.json` sets `engines.node` to `24.x`, which takes precedence over the Vercel Project Settings selection. The dashboard selection and exact build/runtime versions are outside the evidence available from the public response. Configuration was reviewed without changes. [Vercel Node.js version precedence](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions#version-overrides-in-packagejson)
 - **Readiness.** All seven selected live Chromium scenarios passed. The verified workflows are ready for competition submission review. Live Firefox, WebKit and physical mobile devices, external calendar import, preview deployment, and the exact production deployment commit remain unverified. Competition submission is pending Engineer approval.
+
+## M12 · On-Demand Sample Experience
+
+- Prepared `src/lib/learning/sample-management-draft.ts` ahead of time by running `extractPdf` and `buildImportDraft` on the original 170,047-byte synthetic fixture. The resulting draft contains two chapters, three topics, three flashcards, three fill-in-the-blank exercises and source-page metadata.
+- **Try Sample** inserts the prepared content into IndexedDB and opens My Subjects. The reserved subject ID is checked inside the write transaction, including when two tabs try to add the sample. First visits and resets leave sample creation to the user. The separate **Download sample PDF** link downloads the original file. Personal PDF imports retain mandatory review.
+- Reset still requires `DELETE` and atomically clears the application stores, including sample content and progress. Retained the preview's version 6 schema for browsers that already opened it. [Physical schema](database-schema.md#version-6--sample-compatibility)
+- Reproduced Next.js's unrendered-segment insight for `src/app/page.tsx` in development. The layout's client startup gate returned a status in place of its route children during prerendering, so Next.js could not validate Home. Removing that gate lets the layout render Home in the static shell with Cache Components, Partial Prefetching and validation still enabled.
+- Updated the README, User Guide and Data Management wording to explain the on-demand sample and reset behavior.
+- Ten focused Chrome Playwright scenarios passed against the local production build. They covered the Home shell with JavaScript disabled, Home animations, concurrent sample insertion with zero PDF requests and workers, reload persistence, reading and practice, the byte-identical download at 320 CSS pixels, the personal import review gate, and reset rollback and fresh insertion. The development probe verified direct Home HTML and the User Guide → Home → Upload Documents → Home navigation without the dropped-segment diagnostic or browser errors.
+- All seven focused Vitest checks passed, as did ESLint, TypeScript and the production build. The isolated development probe used a fallback font because it could not reach the Inter font endpoint.
+
+### Final UI refinements
+
+- Centered the About book icon, title, version and introduction. Retained the left-aligned developer details, circled Info icon and modal animation. The portfolio link opens in a new tab with `target="_blank"` and `rel="noopener noreferrer"`. A focused Playwright probe used an intercepted destination response to verify the target URL, the absence of an opener, and continued access to the About modal in the original tab.
+- Upload Documents enters from the left and Browse My Subjects from the right, each starting at half its own width. Browse My Subjects is clipped within its grid cell while it moves, with clearance for focus outlines. Continue Learning keeps its entrance. All three retain the 1,200 ms ease-out and 180 ms stagger, with entrances skipped under reduced motion.
+- Reviewed Home and About captures at 1440 px and 320 px. All six focused Chrome Playwright scenarios passed against the local production build, covering animation direction and stagger, overflow, reduced motion, modal focus restoration, Try Sample and Reset All Data. Focused ESLint, TypeScript and the production build passed.
+
+### Release status
+
+- Final release preparation verified 16 relative documentation links and both release URLs as written. The two focused Chrome Playwright checks passed for keyboard navigation in the revised User Guide and the About modal, including the portfolio link attributes. Focused ESLint and TypeScript passed. The earlier local production build and broader focused results were reused.
+- M12 has been verified locally and is pending publication. GitHub Actions and Vercel results above apply to M11B. Hosted M12 CI, preview and production verification, other browser engines and physical mobile devices remain pending. [GitHub repository](https://github.com/nilsankar-m5/smart-syllabus-revision-tracker) · [Production site](https://smart-study-nine-delta.vercel.app/)

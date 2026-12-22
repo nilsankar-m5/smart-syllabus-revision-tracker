@@ -1,27 +1,42 @@
 import type { DocumentType, ImportDraft, PracticeItem, ReviewedTopic } from "../../types/imported-material";
 import type { Chapter, Topic } from "../../types/syllabus";
+import { sampleManagementDraft } from "../learning/sample-management-draft";
 import { getDatabase } from "./database";
 import { remarksLimit, SyllabusError, validateTitle } from "./syllabus-input";
 
-interface ApprovedImport {
+interface ImportDetails {
   subjectId?: string;
   subjectName: string;
   remarks: string;
   type: DocumentType;
   draft: ImportDraft;
-  approved: boolean;
 }
 
-export async function saveReviewedImport(input: ApprovedImport) {
-  const { draft } = input;
+const sampleSubjectId = "sample-management-notes";
+
+export async function saveReviewedImport(input: ImportDetails & { approved: boolean }) {
   if (!input.approved) throw new SyllabusError("Confirm your review before saving.");
+  return writeImport(input);
+}
+
+export function addSampleSubject() {
+  return writeImport({
+    subjectName: "Management · Sample",
+    remarks: "Synthetic study notes for exploring the study workspace.",
+    type: "study-notes",
+    draft: sampleManagementDraft,
+  }, sampleSubjectId);
+}
+
+async function writeImport(input: ImportDetails, sampleId?: string) {
+  const { draft } = input;
   if (!draft.chapters.length) throw new SyllabusError("Keep at least one chapter before saving.");
   const remarks = input.remarks.trim();
   if (!remarks || remarks.length > remarksLimit) {
     throw new SyllabusError(`Enter subject remarks of 1–${remarksLimit} characters.`);
   }
 
-  const subjectId = input.subjectId ?? crypto.randomUUID();
+  const subjectId = sampleId ?? input.subjectId ?? crypto.randomUUID();
   const subjectName = input.subjectId ? undefined : validateTitle(input.subjectName, "Subject name");
   const documentId = crypto.randomUUID();
   const createdAt = Date.now();
@@ -65,6 +80,8 @@ export async function saveReviewedImport(input: ApprovedImport) {
 
   const db = getDatabase();
   await db.transaction("rw", [db.subjects, db.documents, db.chapters, db.topics, db.practice_items], async () => {
+    if (sampleId && await db.subjects.get(sampleId)) return;
+
     if (subjectName !== undefined) {
       await db.subjects.add({ id: subjectId, name: subjectName, remarks, createdAt });
     } else {

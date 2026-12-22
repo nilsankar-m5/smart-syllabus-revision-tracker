@@ -24,7 +24,7 @@ test("practises imported and manual items and preserves local history", async ({
   await page.goto("/upload");
   await page.getByLabel("Subject name").fill("Synthetic practice");
   await page.getByLabel("Subject remarks").fill("Approved notes");
-  await page.getByLabel("PDF document").setInputFiles("tests/fixtures/sample-management-notes.pdf");
+  await page.getByLabel("PDF document").setInputFiles("public/samples/sample-management-notes.pdf");
   await page.getByRole("checkbox", { name: /I reviewed/ }).check();
   await page.getByRole("button", { name: "Save to subject" }).click();
   await page.getByRole("link", { name: "Practice", exact: true }).click();

@@ -1,6 +1,7 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
-const fixture = "tests/fixtures/sample-management-notes.pdf";
+const fixture = "public/samples/sample-management-notes.pdf";
 
 function generatedPdf(pageCount: number, text = "") {
   const objects = [
@@ -46,6 +47,74 @@ async function storedRecords(page: Page) {
   }));
 }
 
+test("adds the prepared sample once across tabs without fetching a PDF", async ({ page, context, request }) => {
+  const favicon = await request.get("/favicon.ico");
+  expect(favicon.status()).toBe(200);
+  expect((await favicon.body()).subarray(0, 4)).toEqual(Buffer.from([0, 0, 1, 0]));
+
+  const second = await context.newPage();
+  let sampleFetches = 0;
+  const workerUrls: string[] = [];
+  context.on("request", (request) => {
+    if (request.url().endsWith("/samples/sample-management-notes.pdf")) sampleFetches++;
+  });
+  for (const tab of [page, second]) tab.on("worker", (worker) => workerUrls.push(worker.url()));
+  await page.goto("/subjects");
+  await expect(page.getByText("Add a subject to start organizing your units and topics.")).toBeVisible();
+  await Promise.all([page.goto("/"), second.goto("/")]);
+  await Promise.all([page, second].map((tab) => expect(tab.locator("[data-home-order='1']")).toHaveCSS("opacity", "1")));
+  await Promise.all([page, second].map((tab) => tab.getByRole("button", { name: "Try Sample" }).click()));
+  for (const tab of [page, second]) {
+    await expect(tab).toHaveURL("/subjects");
+    const sample = tab.getByRole("heading", { name: "Management · Sample" });
+    await expect(sample).toHaveCount(1);
+    await expect(sample.locator("..")).toContainText("2 chapters");
+  }
+  expect(sampleFetches).toBe(0);
+  expect(workerUrls).toEqual([]);
+  const original = await storedRecords(page);
+  expect(original.subjects).toHaveLength(1);
+  expect(original.documents).toHaveLength(1);
+  expect(original.chapters).toHaveLength(2);
+  expect(original.topics).toHaveLength(3);
+  expect(original.practice_items.map(({ kind }) => kind)).toEqual(expect.arrayContaining(["flashcard", "fill-in-the-blank"]));
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Management · Sample" })).toHaveCount(1);
+  expect(sampleFetches).toBe(0);
+  expect(await storedRecords(page)).toEqual(original);
+
+  await page.getByRole("link", { name: "Open subject" }).click();
+  await page.getByText("Chapter 1: Introduction to Management", { exact: true }).click();
+  await page.getByRole("link", { name: "Study Topic 1: Meaning of Management", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Topic 1: Meaning of Management" })).toContainText("predetermined objectives");
+  await page.getByRole("navigation", { name: "Main navigation" }).getByRole("link", { name: "Practice Studio" }).click();
+  await expect(page.getByRole("combobox", { name: "Subject" }).locator("option:checked")).toHaveText("Management · Sample");
+  await page.getByRole("button", { name: "Reveal answer" }).click();
+  await expect(page.getByText("Source · sample-management-notes.pdf · page 1")).toBeVisible();
+  await page.getByRole("button", { name: "Fill in the Blanks" }).click();
+  await expect(page.getByRole("button", { name: "Check answer" })).toBeVisible();
+});
+
+test("downloads the original sample from Home on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/");
+  const home = page.locator("[data-home-order='1']");
+  await expect(home).toHaveCSS("opacity", "1");
+  await expect(home.getByRole("link", { name: "Open Upload Documents" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const downloading = page.waitForEvent("download");
+  await home.getByRole("link", { name: "Download sample PDF" }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toBe("sample-management-notes.pdf");
+  const path = await download.path();
+  expect(path).toBeTruthy();
+  expect(await readFile(path!)).toEqual(await readFile(fixture));
+  await expect(page).toHaveURL("/");
+  await page.goto("/subjects");
+  await expect(page.getByText("Add a subject to start organizing your units and topics.")).toBeVisible();
+  expect((await storedRecords(page)).subjects).toHaveLength(0);
+});
+
 test("locally extracts the fixture and saves only reviewed, editable content", async ({ page, baseURL }) => {
   const workerURLs: string[] = [];
   const externalRequests: string[] = [];
@@ -57,12 +126,18 @@ test("locally extracts the fixture and saves only reviewed, editable content", a
   });
   await page.goto("/upload");
   await page.getByLabel("Subject name").fill("Synthetic PDF import");
+  const baseline = await storedRecords(page);
+  const personalRecords = async () => Object.fromEntries(
+    Object.entries(await storedRecords(page)).map(([store, rows]) => [
+      store, rows.filter(({ id }) => !baseline[store].some((sample) => sample.id === id)),
+    ]),
+  );
   await page.getByLabel("Subject remarks").fill("Reviewed test fixture");
   await page.getByLabel("PDF document").setInputFiles(fixture);
   await expect(page.getByText("2 pages extracted.", { exact: false })).toBeVisible();
   expect(workerURLs.some((url) => new URL(url).origin === new URL(baseURL!).origin)).toBe(true);
   expect(externalRequests).toEqual([]);
-  expect((await storedRecords(page)).documents).toHaveLength(0);
+  expect(await storedRecords(page)).toEqual(baseline);
 
   const save = page.getByRole("button", { name: "Save to subject" });
   const confirm = page.getByRole("checkbox", { name: /I reviewed/ });
@@ -93,14 +168,14 @@ test("locally extracts the fixture and saves only reviewed, editable content", a
   await confirm.check();
   await save.click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Your review is still available.");
-  expect(Object.values(await storedRecords(page)).map((rows) => rows.length)).toEqual([0, 0, 0, 0, 0]);
+  expect(await storedRecords(page)).toEqual(baseline);
   await expect(firstPractice.getByLabel("Prompt")).toHaveValue("How is management defined?");
   await save.click();
   await expect(page.getByRole("heading", { name: "Synthetic PDF import" })).toBeVisible();
   await page.reload();
   await expect(page.getByText("Reviewed introduction", { exact: true })).toBeVisible();
 
-  const records = await storedRecords(page);
+  const records = await personalRecords();
   expect(records.subjects).toHaveLength(1);
   expect(records.documents).toHaveLength(1);
   expect(Object.keys(records.documents[0]).sort()).toEqual(
@@ -127,18 +202,20 @@ test("locally extracts the fixture and saves only reviewed, editable content", a
   await confirm.check();
   await save.click();
   await expect(page.getByRole("heading", { name: "Synthetic PDF import" })).toBeVisible();
-  const combined = await storedRecords(page);
+  const combined = await personalRecords();
   expect(combined.subjects).toHaveLength(1);
   expect(combined.documents).toHaveLength(2);
 
   await page.getByRole("button", { name: "Delete subject", exact: true }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete", exact: true }).click();
   await expect(page).toHaveURL("/subjects");
-  expect(Object.values(await storedRecords(page)).map((rows) => rows.length)).toEqual([0, 0, 0, 0, 0]);
+  expect(await storedRecords(page)).toEqual(baseline);
 });
 
 test("rejects unsupported, malformed, textless and over-limit uploads", async ({ page }) => {
   await page.goto("/upload");
+  await expect(page.getByRole("button", { name: "Choose PDF" })).toBeVisible();
+  const baseline = await storedRecords(page);
   const cases = [
     { name: "note.txt", mimeType: "text/plain", buffer: Buffer.from("Text"), message: "Choose a PDF document." },
     { name: "wrong.pdf", buffer: Buffer.from("Not a PDF"), message: "valid PDF header" },
@@ -154,11 +231,11 @@ test("rejects unsupported, malformed, textless and over-limit uploads", async ({
     await expect(page.getByRole("main").getByRole("alert")).toContainText(message, { timeout: 12000 });
     await expect(page.getByRole("button", { name: "Save to subject" })).toBeDisabled();
   }
-  expect(Object.values(await storedRecords(page)).map((rows) => rows.length)).toEqual([0, 0, 0, 0, 0]);
+  expect(await storedRecords(page)).toEqual(baseline);
 });
 
 test("upgrades a version-one hierarchy without changing its existing records", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/icon.svg");
   await page.evaluate(() => new Promise<void>((resolve, reject) => {
     // Dexie application version 1 uses IndexedDB version 10.
     const request = indexedDB.open("smart-syllabus-revision-tracker", 10);

@@ -57,3 +57,9 @@ Dates use sortable `YYYY-MM-DD` calendar strings. Adding days uses UTC calendar 
 No schema migration is required. An explored topic is a currently stored topic with a reading log for that topic in its chapter. The reader only writes such logs when it opens non-empty study text. One topic counts once, even after multiple visits. Subject and chapter exploration divide explored topics by all current topics in that scope. Chapter overview visits count toward distinct reading sections opened and do not add explored topics. A practised flashcard is a distinct item with a flashcard reveal event. Fill-in-the-blank activity counts non-empty check events. Personal notes are counted from current note rows.
 
 The storage estimate sums the UTF-8 size of JSON-encoded application records and excludes IndexedDB overhead. Reset clears all tables in the application database in one transaction and restores the sidebar preference separately. Unrelated browser storage is outside the reset.
+
+## Version 6 · Sample compatibility
+
+The `settings` store with primary key `id` is retained for browsers that ran the M12 development preview. The on-demand sample uses the existing study tables and the reserved subject ID `sample-management-notes`. Its import transaction checks that ID before writing. Existing subjects and activity require no migration.
+
+Reset clears every application table, including any sample and preview settings. Choosing Try Sample later inserts a fresh copy.

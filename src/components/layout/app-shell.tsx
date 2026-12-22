@@ -216,15 +216,17 @@ export function AppShell({ children, version }: { children: ReactNode; version: 
     <motion.dialog ref={about} className="about-dialog project-about" aria-labelledby="about-title" aria-describedby="about-description"
       style={{ y: aboutY, opacity: aboutProgress, ...{ "--about-shade": aboutShade } }}
       onCancel={(event) => { event.preventDefault(); void closeAbout(); }}>
-      <BookOpen aria-hidden="true" className="mx-auto mb-4 size-6 text-accent" />
-      <h2 id="about-title" tabIndex={-1}>Smart Syllabus &amp; Revision Tracker</h2>
-      <p className="text-center text-sm text-muted-copy">Version {version}</p>
-      <p id="about-description">Organize study materials, practise concepts and plan revisions at your own pace.</p>
-      <div className="mt-5 border-t border-line">
+      <div className="text-center">
+        <BookOpen aria-hidden="true" className="mx-auto mb-4 size-6 text-accent" />
+        <h2 id="about-title" tabIndex={-1}>Smart Syllabus &amp; Revision Tracker</h2>
+        <p className="text-sm text-muted-copy">Version {version}</p>
+        <p id="about-description">Organize study materials, practise concepts and plan revisions at your own pace.</p>
+      </div>
+      <div className="mt-5 border-t border-line text-left">
         <p className="font-medium">Designed and Developed by H Nilsankar Singha</p>
         <p className="lab text-xl">Nilsankar’s Lab</p>
         <p className="text-muted-copy">Explore. Experiment. Discover.</p>
-        <a className="lab wrap-anywhere" href="https://nilsankar.vercel.app/">https://nilsankar.vercel.app/</a>
+        <a className="lab wrap-anywhere" href="https://nilsankar.vercel.app/" target="_blank" rel="noopener noreferrer">https://nilsankar.vercel.app/</a>
       </div>
       <p className="text-sm text-muted-copy">Local-first and privacy-focused. © 2026</p>
       <form method="dialog" className="flex justify-end" onSubmit={(event) => { event.preventDefault(); void closeAbout(); }}>

@@ -90,6 +90,9 @@ h2 { @apply text-[clamp(1.2rem,2vw,1.5rem)] leading-tight font-semibold; }
 .action {
   @apply mt-1 inline-flex min-h-11 items-center rounded-lg bg-accent px-6 py-2 text-sm font-semibold text-white hover:bg-[#485a9c];
 }
+.action--secondary {
+  @apply border border-accent bg-transparent text-ink hover:bg-selected;
+}
 .guide-link { @apply flex min-h-24 items-center gap-4 px-6 py-4 hover:border-accent; }
 .guide-link strong { @apply text-base font-semibold; }
 .guide-link p { @apply mt-1; }

@@ -4,7 +4,7 @@
 
 Next.js App Router provides routes and a shared layout. React, Tailwind and Motion implement the approved light theme. Feature components in `src/features/` use repositories in `src/lib/db/` for data access. PDF processing and IndexedDB operations run in the browser. Production hosting serves the application and its bundled worker. It does not receive student PDFs, notes or learning activity.
 
-Dexie opens a versioned IndexedDB database on demand. The [physical schema](database-schema.md) describes the eight stores and indexes. Relationships are checked by repositories and related writes run in transactions. Cascading deletes operate on the selected hierarchy. Reset clears application-owned tables together and restores the sidebar preference.
+Dexie opens a versioned IndexedDB database on demand. The [physical schema](database-schema.md) describes its stores and indexes. Relationships are checked by repositories and related writes run in transactions. Cascading deletes operate on the selected hierarchy. Reset clears application-owned tables, including the sample and its history, in one transaction and restores the sidebar preference.
 
 ## PDF import and practice generation
 
@@ -14,6 +14,8 @@ Dexie opens a versioned IndexedDB database on demand. The [physical schema](data
 4. Require confirmation after editable review. Save approved document metadata, chapters, topics and selected practice items in one transaction. Raw PDF bytes and glyph data stay transient.
 
 The production engine lives in `src/lib/pdf/` and `src/lib/learning/`. The temporary PoC was retired after verification in M10. Its baseline remains in Git history at `d4b57d3`.
+
+**Try Sample** uses a predefined draft generated from `public/samples/sample-management-notes.pdf` with the same extraction and learning engine. The browser inserts the draft into IndexedDB without downloading or parsing the PDF. The transaction checks a reserved subject ID to prevent duplicate copies. **Download sample PDF** serves the original fixture separately. After a reset, Try Sample can insert a fresh copy.
 
 Answer checking applies Unicode normalization, case folding and whitespace normalization, then compares the saved wording. It records activity without storing the typed response or evaluating conceptual understanding.
 

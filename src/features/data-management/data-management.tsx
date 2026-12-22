@@ -21,7 +21,7 @@ export function DataManagement() {
   function openReset() {
     setAction({
       heading: "Reset All Data",
-      message: "Permanently delete this app’s subjects, documents, notes, practice, revision plans and activity from this browser.",
+      message: "Permanently remove all study materials, including the sample, and clear notes, practice history, revision plans and reading progress from this browser.",
       confirmation: "DELETE",
       remove: async (confirmation) => {
         await resetStudyData(confirmation);
@@ -75,7 +75,7 @@ export function DataManagement() {
       </Card>
       <Card tone="amber">
         <h2>Reset All Data</h2>
-        <p>Permanently remove this app’s local study data and restore its default settings.</p>
+        <p>Resetting clears personal materials, the sample and all learning progress. To add a fresh sample afterward, choose Try Sample on Home.</p>
         <button type="button" className="action justify-self-end" onClick={openReset}>Reset All Data</button>
       </Card>
       {action && <RecordDialog action={action} onClose={() => setAction(undefined)} />}
